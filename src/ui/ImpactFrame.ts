@@ -12,7 +12,7 @@ export class ImpactFrame {
       const depth = 98 + 94 * Math.abs(mark(i + 31));
       const width = .002 + .019 * Math.abs(mark(i + 71));
       const x = Math.cos(angle), y = Math.sin(angle);
-      pen.fillStyle = i % 4 === 0 ? '#f5f4ff' : i % 4 === 2 ? '#0c0b10' : '#c1c5db95';
+      pen.fillStyle = i % 4 === 0 ? '#cdd2e0' : i % 4 === 2 ? '#08070b' : '#878da295';
       pen.beginPath();
       pen.moveTo(256 + x * depth, 256 + y * depth);
       pen.lineTo(256 + Math.cos(angle - width) * 410, 256 + Math.sin(angle - width) * 410);
@@ -27,7 +27,7 @@ export class ImpactFrame {
     this.last = now;
     this.overlay.dataset.tone = tone;
     this.animation?.cancel();
-    this.animation = this.overlay.animate([{ opacity: .55 }, { opacity: .35, offset: .26 },
-      { opacity: .13, offset: .55 }, { opacity: 0 }], 82);
+    this.animation = this.overlay.animate([{ opacity: .34 }, { opacity: .22, offset: .26 },
+      { opacity: .09, offset: .55 }, { opacity: 0 }], 84);
   }
 }

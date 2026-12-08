@@ -4,15 +4,15 @@ import { box, group, mat, part } from '../world/Models';
 import type { HeroBase } from './HeroBase';
 
 export const buildStyles = {
-  shadow:   { cloth: 0x15111d, crest: 0x6d4a8c, height: .94, breadth: .91, cadence: 1.26, stride: 1.06, spring: .63, forward: .35, stance: [ .38, .11, -.05, .28, .40, .37] },
-  crescent: { cloth: 0x111922, crest: 0x3f6f8f, height: 1.02, breadth: .99, cadence: 1.13, stride: 1.20, spring: .88, forward: .22, stance: [ .67, .30, .05, .67, .36, .12] },
-  jade:     { cloth: 0x101a17, crest: 0x2f6f59, height: .94, breadth: .89, cadence: 1.32, stride: .98, spring: 1.16, forward: .25, stance: [ .38, .47, .61, .38, .22, -.04] },
-  ember:    { cloth: 0x1b1311, crest: 0x8c4a2a, height: 1.02, breadth: 1.16, cadence: .89, stride: 1.20, spring: .55, forward: .27, stance: [ .38, .62, .32, .41, .09, .45] },
-  specter:  { cloth: 0x181a21, crest: 0x6a748c, height: 1.07, breadth: .92, cadence: 1.21, stride: 1.18, spring: .64, forward: .37, stance: [ .27, .29, .75, .44, .25, -.07] },
+  shadow:   { cloth: 0x272031, crest: 0x9a6ec2, height: .94, breadth: .91, cadence: 1.26, stride: 1.06, spring: .63, forward: .35, stance: [ .38, .11, -.05, .28, .40, .37] },
+  crescent: { cloth: 0x1d2a36, crest: 0x5b93b8, height: 1.02, breadth: .99, cadence: 1.13, stride: 1.20, spring: .88, forward: .22, stance: [ .67, .30, .05, .67, .36, .12] },
+  jade:     { cloth: 0x1b2d26, crest: 0x479b7d, height: .94, breadth: .89, cadence: 1.32, stride: .98, spring: 1.16, forward: .25, stance: [ .38, .47, .61, .38, .22, -.04] },
+  ember:    { cloth: 0x2d211b, crest: 0xb0653c, height: 1.02, breadth: 1.16, cadence: .89, stride: 1.20, spring: .55, forward: .27, stance: [ .38, .62, .32, .41, .09, .45] },
+  specter:  { cloth: 0x272a34, crest: 0x8b98b4, height: 1.07, breadth: .92, cadence: 1.21, stride: 1.18, spring: .64, forward: .37, stance: [ .27, .29, .75, .44, .25, -.07] },
 } as const;
 
-const iron = mat(0x2b3038, .78, .38);
-const hide = mat(0x141518, .18, .9);
+const iron = mat(0x39414b, .45, .42);
+const hide = mat(0x1a1c20, .16, .9);
 export function dressBuild(hero: HeroBase, build: BuildId, crest: MeshStandardMaterial) {
   const { head, torso } = hero;
   switch (build) {

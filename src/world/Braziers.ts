@@ -39,8 +39,8 @@ export class Braziers {
   private sparks: { phase: number; x: number; z: number; rate: number; y: number; size: number }[] = [];
 
   constructor(scene: Scene) {
-    const steel = mat(0x1e2126, .84, .34);
-    const rim = mat(0x573b2b, .78, .36);
+    const steel = mat(0x2c3037, .55, .40);
+    const rim = mat(0x684737, .52, .40);
     const coals = mat(0x2e1b14, .10, .94);
     coals.emissive.setHex(0x7a2106);
     coals.emissiveIntensity = .60;

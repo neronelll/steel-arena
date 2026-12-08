@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { Scene, Vector2 } from 'three';
 import { AdaptiveGraphics } from './core/AdaptiveGraphics';
 import { ContactShadows } from './world/ContactShadows';
@@ -86,6 +87,30 @@ function start() {
     () => { debuggerUI.enabled = !debuggerUI.enabled; perf.toggle(debuggerUI.enabled); return debuggerUI.enabled; },
     () => { input.reset(); battle.auto = !battle.auto; return battle.auto; },
   );
+  // Development-only inspection hook for automated play-testing. Stripped from production builds.
+  if (import.meta.env.DEV) {
+    Object.assign(window, {
+      __steelArenaRefs: { scene, camera: camera.view, battle },
+      __steelArena: () => {
+        const hero = battle.player;
+        if (!hero) return undefined;
+        const action = (hero as unknown as { action?: { super: boolean; tech?: boolean; elapsed: number } }).action;
+        return {
+          picking,
+          hp: Math.round(hero.hp), maxHp: hero.maxHp, charge: Math.round(hero.charge),
+          skill: hero.tactics.skill, stamina: hero.tactics.stamina,
+          action: action ? { kind: action.super ? 'super' : action.tech ? 'skill' : 'attack', elapsed: action.elapsed } : null,
+          facing: { x: +hero.facing.x.toFixed(2), y: +hero.facing.y.toFixed(2) },
+          pos: { x: +hero.position.x.toFixed(2), z: +hero.position.y.toFixed(2) },
+          enemies: battle.fighters.filter(f => f !== hero).map(f => ({
+            name: f.definition.name, hp: Math.round(f.hp), maxHp: f.maxHp,
+            distance: +f.position.distanceTo(hero.position).toFixed(2), visible: battle.visibleToPlayer(f),
+            at: { x: +f.position.x.toFixed(2), z: +f.position.y.toFixed(2) },
+          })),
+        };
+      },
+    });
+  }
   const command: Command = { move: new Vector2(), aim: new Vector2() };
   const attackAim = new Vector2(), superAim = new Vector2(), skillAim = new Vector2(), marker = new Vector2();
 

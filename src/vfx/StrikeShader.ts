@@ -104,6 +104,6 @@ void main() {
   float colorMix = smoothstep(.30, .96, hot);
   vec3 pigment = mix(tint * .64, vec3(dot(tint, vec3(.2126, .7152, .0722))), .34);
   vec3 radiance = mix(pigment, vec3(.86, .87, .84), colorMix);
-  gl_FragColor = vec4(radiance, min(.74, hot * .68 + fringe * .19) * fade);
+  gl_FragColor = vec4(radiance, min(.84, hot * .78 + fringe * .22) * fade);
   #include <colorspace_fragment>
 }`;

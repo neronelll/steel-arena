@@ -17,22 +17,22 @@ export class ArenaMap {
     const mapX = (v: number) => x + (v + HALF_X) * sx;
     const mapY = (v: number) => y + (v + HALF_Z) * sz;
     ctx.save();
-    ctx.fillStyle = '#11131def';
+    ctx.fillStyle = '#080a10f2';
     ctx.fillRect(x, y, w, h);
     ctx.strokeStyle = '#b68b65';
     ctx.lineWidth = 1;
     ctx.strokeRect(x, y, w, h);
-    ctx.fillStyle = '#694450';
+    ctx.fillStyle = '#3a2a30';
     for (const b of buildings) ctx.fillRect(mapX(b.x - b.hx), mapY(b.z - b.hz), 2 * b.hx * sx, 2 * b.hz * sz);
-    ctx.fillStyle = '#26545f';
+    ctx.fillStyle = '#1d3a42';
     for (const b of ponds) ctx.fillRect(mapX(b.x - b.hx), mapY(b.z - b.hz), 2 * b.hx * sx, 2 * b.hz * sz);
-    ctx.fillStyle = '#878385';
+    ctx.fillStyle = '#5d6066';
     for (const b of barricades) ctx.fillRect(mapX(b.x - b.hx), mapY(b.z - b.hz), Math.max(1, 2 * b.hx * sx), Math.max(1, 2 * b.hz * sz));
-    ctx.fillStyle = '#6e5a55';
+    ctx.fillStyle = '#463b38';
     for (const b of towers) ctx.fillRect(mapX(b.x - b.hx), mapY(b.z - b.hz), 2 * b.hx * sx, 2 * b.hz * sz);
-    ctx.fillStyle = '#7c644f';
+    ctx.fillStyle = '#4d4034';
     for (const b of stalls) ctx.fillRect(mapX(b.x - b.hx), mapY(b.z - b.hz), 2 * b.hx * sx, 2 * b.hz * sz);
-    ctx.fillStyle = '#77716b';
+    ctx.fillStyle = '#4f4c49';
     for (const b of [...ruins, bellTower]) ctx.fillRect(mapX(b.x - b.hx), mapY(b.z - b.hz), Math.max(1, 2 * b.hx * sx), Math.max(1, 2 * b.hz * sz));
     ctx.strokeStyle = '#947b60';
     ctx.lineWidth = 1;
@@ -42,7 +42,7 @@ export class ArenaMap {
       ctx.beginPath(); ctx.arc(mapX(x), mapY(z), 2, 0, Math.PI * 2); ctx.stroke();
     }
     for (const { at } of districts) {
-      ctx.strokeStyle = '#bd806b';
+      ctx.strokeStyle = '#8a6552';
       ctx.beginPath(); ctx.arc(mapX(at.x), mapY(at.y), 3.8, 0, Math.PI * 2); ctx.stroke();
     }
     for (const f of battle.fighters) {

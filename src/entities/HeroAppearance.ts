@@ -20,9 +20,13 @@ export class HeroAppearance {
     accent.emissive.copy(accent.color).multiplyScalar(.24);
     const robe = buildCloth(build);
     hero.uniform.color.copy(robe);
-    hero.plates.color.copy(robe).lerp(new Color(0x464d58), .30);
-    hero.plates.emissive.setHex(bright);
-    hero.plates.emissiveIntensity = .022;
+    // A faint self-light keeps the silhouette readable in near-black shadow
+    // without turning the cloth into a flat cartoon fill.
+    hero.uniform.emissive.copy(robe).multiplyScalar(.42);
+    hero.uniform.emissiveIntensity = .55;
+    hero.plates.color.copy(robe).lerp(new Color(0x5b6572), .38);
+    hero.plates.emissive.copy(robe).lerp(new Color(bright), .35).multiplyScalar(.30);
+    hero.plates.emissiveIntensity = .60;
     hero.locomotion = style;
     hero.root.scale.set(style.breadth, style.height, style.breadth);
 
@@ -44,7 +48,7 @@ export class HeroAppearance {
     // Lit eye slits read as a face under the hood without any cartoon features.
     const eye = mat(bright, .10, .22);
     eye.emissive.setHex(bright);
-    eye.emissiveIntensity = 1.35;
+    eye.emissiveIntensity = 2.1;
     for (const side of [-1, 1]) {
       const slit = box(head, eye, .066, .018, .022, side * .070, .044, .248);
       slit.rotation.z = side * -.20;

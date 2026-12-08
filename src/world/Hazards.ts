@@ -9,7 +9,7 @@ import { gates, ventPositions } from './Layout';
 import { box, group, mat, part } from './Models';
 
 const dark = mat(0x171a1e, .62, .44);
-const steel = mat(0x33383d, .80, .32);
+const steel = mat(0x3d444b, .52, .38);
 const ember = mat(0xc9601f, .1, .44);
 ember.emissive.setHex(0x9c320a);
 ember.emissiveIntensity = .9;

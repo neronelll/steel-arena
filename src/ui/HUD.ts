@@ -18,7 +18,7 @@ export class HUD {
   readonly attack = $<HTMLButtonElement>('attack');
   readonly skill = $<HTMLButtonElement>('skill');
   private skillValue = $('skill-value');
-  private skillKey = $('skill-key');
+
   private skillLabel = $('skill-label');
   readonly ultimate = $<HTMLButtonElement>('ultimate');
   private ctx = this.canvas.getContext('2d')!;
@@ -143,8 +143,8 @@ export class HUD {
         this.ctx.strokeStyle = '#04060a';
         this.ctx.fillStyle = cssColor(f);
         const label = (f === hero ? 'Ты' : names(f)) + '  ' + f.definition.name.toUpperCase();
-        this.ctx.strokeText(label, x, y - 12);
-        this.ctx.fillText(label, x, y - 12);
+        this.ctx.strokeText(label, x, y - 17);
+        this.ctx.fillText(label, x, y - 17);
       }
       debuggerUI.callout(this.ctx, f, x, y);
     }
@@ -167,7 +167,7 @@ export class HUD {
       const baseline = this.height - Math.max(86, this.height * .18);
       this.stick(input.left ?? { x: edge, y: baseline, dx: 0, dy: 0 }, 'ХОДЬБА', !!input.left);
     }
-    this.skillKey.hidden = this.skill.hidden = this.attack.hidden = battle.auto;
+    this.skill.hidden = this.attack.hidden = battle.auto;
     this.skill.setAttribute('aria-disabled', String(!hero.canSkill));
     this.skillValue.textContent = hero.tactics.skill > 0 ? Math.ceil(hero.tactics.skill) + 'с' : 'ГОТОВ';
     this.attack.setAttribute('aria-disabled', String(!hero.canAttack));

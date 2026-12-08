@@ -73,7 +73,16 @@
   box-shadow: inset 0 1px #e1be8319, 0 2px 8px #00050b96;
 }
 #tools button[aria-pressed=true] { border-color: #dbb078; color: #efc88e; }
-.help em { color: #c9a97e; font-style: normal; font-weight: 700; }
+.help {
+  max-width: calc(100% - 236px);
+  line-height: 1.55;
+  font-size: 12px;
+  white-space: normal;
+}
+.help em { display: inline-block; margin-top: 3px; color: #c9a97e; font-style: normal; font-weight: 700; font-size: 11px; }
+@media (max-width: 900px) { .help { max-width: calc(100% - 220px); font-size: 11px; } }
+/* On narrow screens the help card would cover the play area; the buttons speak for themselves. */
+@media (max-width: 760px) { .help { display: none; } }
 
 .action, #ultimate {
   background: radial-gradient(circle at 50% 18%, #232630f2, #07090ff5 74%);
@@ -183,6 +192,7 @@
 }
 @media (prefers-reduced-motion: reduce) { #shadow-title { visibility: hidden; } }
 
+#impact-frame { box-shadow: inset 0 0 5vmin #a6acbe, inset 0 0 16vmin #04040a; }
 #respawn { border: 1px solid var(--bronze-line); background: var(--obsidian); font-weight: 800; }
 #selection, #result { background: radial-gradient(ellipse at 50% 25%, #1a2129e8, #03050af7); }
 .brand { color: #efe7d9; }
@@ -227,6 +237,7 @@
   #change { top: max(74px, calc(env(safe-area-inset-top) + 64px)); }
   #tools { top: max(74px, calc(env(safe-area-inset-top) + 64px)); }
   #attack { width: 74px; height: 74px; }
+  .help { max-width: calc(100% - 210px); }
   #dash { right: max(98px, calc(env(safe-area-inset-right) + 92px)); width: 56px; height: 56px; }
   #jump { right: max(98px, calc(env(safe-area-inset-right) + 92px)); bottom: max(84px, calc(env(safe-area-inset-bottom) + 78px)); }
   #skill { bottom: max(96px, calc(env(safe-area-inset-bottom) + 90px)); }

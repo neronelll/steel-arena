@@ -2,8 +2,8 @@ import { BufferGeometry, CylinderGeometry, Float32BufferAttribute, type Object3D
 import { batchRigidParts } from '../entities/BatchRig';
 import { box, group, mat, part } from '../world/Models';
 
-const obsidian = mat(0x191622, .75, .27);
-const edge = mat(0xaebaC8, .88, .19);
+const obsidian = mat(0x241f2e, .38, .34);
+const edge = mat(0xd6dee8, .55, .22);
 
 const veins = new Map<number, ReturnType<typeof mat>>();
 export function makeKunai(parent: Object3D, width = 1, length = 1, tint = 0x9251e1, curve = 0) {

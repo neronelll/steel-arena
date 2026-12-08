@@ -38,7 +38,7 @@ export class WeaponTrail {
         void main() {
           float core = smoothstep(.40,.58,sideOfBlade) * (1.0-smoothstep(.71,.81,sideOfBlade));
           float edge = smoothstep(.02,.23,sideOfBlade) * (1.0-smoothstep(.91,1.0,sideOfBlade));
-          gl_FragColor = vec4(mix(edgeColor*.72,vec3(.94,.95,.90),core),opacity*edge*(.30 + core*.40));
+          gl_FragColor = vec4(mix(edgeColor*.80,vec3(.96,.97,.92),core),opacity*edge*(.36 + core*.46));
           #include <colorspace_fragment>
         }
       `,

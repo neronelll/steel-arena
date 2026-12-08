@@ -15,8 +15,8 @@ export class MoonGarden {
   private time = 0;
   private canopies: { x: number; z: number; ink: MeshStandardMaterial }[] = [];
   constructor(root: Group) {
-    const bank = mat(0x262a33, .44, .65);
-    const trunk = mat(0x241a1d, .06, .78);
+    const bank = mat(0x2e333d, .30, .68);
+    const trunk = mat(0x2e2226, .06, .78);
     const crown = mat(0xffffff, .06, .88);
     crown.vertexColors = true;
     const leaf = mat(0x2b3f31, .08, .86);
@@ -56,7 +56,7 @@ export class MoonGarden {
           const form = new IcosahedronGeometry(size, k === 0 ? 1 : 0);
           const vertices = form.attributes.position;
           const shades: number[] = [];
-          const deep = new Color(0x37222a), pale = new Color(k % 2 ? 0x6d474d : 0x7a5350);
+          const deep = new Color(0x241619), pale = new Color(k % 2 ? 0x40282c : 0x4a3030);
           for (let n = 0; n < vertices.count; n++) {
             const edge = Math.max(.25, Math.min(1, .61 + vertices.getY(n) / size * .30 + rng() * .19));
             const shade = deep.clone().lerp(pale, edge);
@@ -92,7 +92,7 @@ export class MoonGarden {
     root.add(this.petals);
     cherryTrees.forEach(([x, z]) => {
       for (let i = 0; i < 6; i++) {
-        this.petals.setColorAt(this.origins.length, new Color(i % 2 ? 0x6b4046 : 0x543238));
+        this.petals.setColorAt(this.origins.length, new Color(i % 2 ? 0x4d2f34 : 0x3c2327));
         this.origins.push([x + (rng() - .5) * 1.7, z + (rng() - .5) * 1.7, rng(), rng()]);
       }
     });

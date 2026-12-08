@@ -2,13 +2,20 @@ import { BufferGeometry, CylinderGeometry, DoubleSide, Float32BufferAttribute, C
 import type { Box } from '../core/Physics';
 import { box, group, mat, part } from './Models';
 
-const lacquer = mat(0x3a1c18, .30, .46);
-const crimson = mat(0x4a251e, .26, .44);
-const tile = mat(0x13181d, .46, .40);
+const lacquer = mat(0x4a251e, .28, .46);
+const crimson = mat(0x5d3026, .24, .44);
+const tile = mat(0x2b333b, .14, .64);
+tile.emissive.setHex(0x0c1015);
+tile.emissiveIntensity = .5;
 tile.side = DoubleSide;
-const ridge = mat(0x242b30, .40, .47);
+const gateLacquer = mat(0x63352c, .26, .44);
+const gateCrimson = mat(0x7a4232, .22, .42);
+const gateTile = mat(0x323a42, .12, .62);
+gateTile.emissive.setHex(0x10151a);
+gateTile.emissiveIntensity = .5;
+const ridge = mat(0x323a42, .18, .58);
 const stone = mat(0x272b34, .16, .86);
-const brass = mat(0x7f6136, .68, .38);
+const brass = mat(0x8a6a3c, .50, .40);
 const bamboo = mat(0x39463a, .22, .64);
 const paper = mat(0xb87b44, 0, .66);
 paper.emissive.setHex(0xd06a24);
@@ -32,9 +39,9 @@ export function lanternGate(root: Group, x: number, z: number, yaw: number) {
     lantern(gate, side * 1.31, 2.19, 0);
     box(gate, tile, .87, .21, .89, side * 2.96, 3.32, 0).rotation.z = side * .24;
   }
-  box(gate, crimson, 5.86, .21, .32, 0, 2.74, 0);
-  box(gate, lacquer, 5.82, .33, .47, 0, 3.14, 0);
-  box(gate, tile, 5.4, .22, .82, 0, 3.40, 0);
+  box(gate, gateCrimson, 5.86, .21, .32, 0, 2.74, 0);
+  box(gate, gateLacquer, 5.82, .33, .47, 0, 3.14, 0);
+  box(gate, gateTile, 5.4, .22, .82, 0, 3.40, 0);
   box(gate, brass, .38, .38, .17, 0, 2.96, .25);
   for (let i = -4; i <= 4; i++) {
     box(gate, brass, .44, .047, .053, i * .38, 2.53 + (i / 4) ** 2 * .12, .15).rotation.z = i * .040;
