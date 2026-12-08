@@ -10,13 +10,13 @@ import { seeded } from './SurfaceTextures';
 
 type Anchor = { x: number; z: number; y: number };
 
-const pole = mat(0x342a28, .08, .82);
-const rope = mat(0x2a2521, .04, .86);
-const paper = mat(0xffc079, .02, .55);
-paper.emissive.setHex(0xff8f3f);
-paper.emissiveIntensity = .9;
-const puddleInk = new MeshStandardMaterial({ color: 0x233941, roughness: .06, metalness: .72,
-  transparent: true, opacity: .74, depthWrite: false });
+const pole = mat(0x1e1817, .10, .82);
+const rope = mat(0x171412, .06, .86);
+const paper = mat(0xa56f3e, .02, .58);
+paper.emissive.setHex(0xc25f20);
+paper.emissiveIntensity = .40;
+const puddleInk = new MeshStandardMaterial({ color: 0x101d24, roughness: .05, metalness: .82,
+  transparent: true, opacity: .82, depthWrite: false });
 
 function paint(geometry: BufferGeometry, color: Color) {
   const count = geometry.attributes.position.count;
@@ -36,8 +36,8 @@ function ropeBetween(root: Group, a: Vector3, b: Vector3) {
 
 export class Decor {
   private readonly wave = { value: 0 };
-  private readonly glowMaterial = new MeshBasicMaterial({ color: 0xffb46a, transparent: true,
-    opacity: .42, blending: AdditiveBlending, depthWrite: false });
+  private readonly glowMaterial = new MeshBasicMaterial({ color: 0xd07a38, transparent: true,
+    opacity: .30, blending: AdditiveBlending, depthWrite: false });
   private readonly glows: Vector3[] = [];
   private time = 0;
 
@@ -61,8 +61,8 @@ export class Decor {
   update(dt: number, mood: number) {
     this.time += dt;
     this.wave.value = this.time;
-    this.glowMaterial.opacity = .34 + .10 * Math.sin(this.time * 1.7) ** 2 + mood * .07;
-    this.glowMaterial.color.setHex(0xffb46a);
+    this.glowMaterial.opacity = .22 + .08 * Math.sin(this.time * 1.7) ** 2 + mood * .06;
+    this.glowMaterial.color.setHex(0xc56f34);
   }
 
   private flags(root: Group) {
@@ -81,7 +81,7 @@ export class Decor {
         transformed.y += sin(uWave * 1.2 + position.x * .7) * .025 * flutter;`,
       );
     };
-    const cloths = [new Color(0x8e3438), new Color(0xd1b58d), new Color(0x2f4d5c), new Color(0x692f4e)];
+    const cloths = [new Color(0x501b1e), new Color(0x6f6047), new Color(0x1b2c36), new Color(0x3a172a)];
     const spots: (Anchor & { yaw: number; color: number })[] = [];
     for (const [x, z, yaw] of [gates[0], gates[2], gates[3], gates[5]]) {
       for (const side of [-1, 1]) spots.push({
@@ -173,7 +173,7 @@ export class Decor {
       color: 0xffffff, roughness: .93, side: DoubleSide,
     }), 210);
     const dummy = new Object3D();
-    const palette = [0x7e4d42, 0x9c6450, 0x624c3b, 0xa27a58, 0x6f4a50].map(c => new Color(c));
+    const palette = [0x3d2620, 0x4b3127, 0x2e2419, 0x54402b, 0x37242a].map(c => new Color(c));
     for (let i = 0; i < 210; i++) {
       dummy.position.set((random() - .5) * 105, .031, (random() - .5) * 84);
       dummy.rotation.set(-Math.PI / 2, 0, random() * Math.PI);

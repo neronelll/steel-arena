@@ -14,8 +14,8 @@ import { Battlefield } from './Battlefield';
 export function createArena(scene: Scene) {
   const arena = new Group();
   scene.add(arena);
-  box(arena, mat(0x171b26), 145, .10, 123, 0, -.54, 0).castShadow = false;
-  box(arena, mat(0x272b35), HALF_X * 2 + .75, .46, HALF_Z * 2 + .75, 0, -.25, 0).castShadow = false;
+  box(arena, mat(0x080a0e), 145, .10, 123, 0, -.54, 0).castShadow = false;
+  box(arena, mat(0x14171d), HALF_X * 2 + .75, .46, HALF_Z * 2 + .75, 0, -.25, 0).castShadow = false;
   // The plinth used to fall away into black once the camera reached a wall.
   // A tiled outer apron keeps the horizon readable while fog does the rest.
   const apron = new Mesh(new PlaneGeometry(360, 300), slate(30, 26));

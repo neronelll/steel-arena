@@ -2,19 +2,19 @@ import { BufferGeometry, CylinderGeometry, DoubleSide, Float32BufferAttribute, C
 import type { Box } from '../core/Physics';
 import { box, group, mat, part } from './Models';
 
-const lacquer = mat(0x713c32, .21, .5);
-const crimson = mat(0x914d3b, .18, .4);
-const tile = mat(0x262e32, .37, .44);
+const lacquer = mat(0x3a1c18, .30, .46);
+const crimson = mat(0x4a251e, .26, .44);
+const tile = mat(0x13181d, .46, .40);
 tile.side = DoubleSide;
-const ridge = mat(0x41494b, .32, .50);
-const stone = mat(0x464d60, .12, .83);
-const brass = mat(0xbe9250, .54, .42);
-const bamboo = mat(0x64735e, .18, .64);
-const paper = mat(0xe3ad62, 0, .62);
-paper.emissive.setHex(0xff9542);
-paper.emissiveIntensity = .72;
-const screen = mat(0xcaa88b, .03, .79);
-const soot = mat(0x232229, .14, .72);
+const ridge = mat(0x242b30, .40, .47);
+const stone = mat(0x272b34, .16, .86);
+const brass = mat(0x7f6136, .68, .38);
+const bamboo = mat(0x39463a, .22, .64);
+const paper = mat(0xb87b44, 0, .66);
+paper.emissive.setHex(0xd06a24);
+paper.emissiveIntensity = .38;
+const screen = mat(0x6d6157, .05, .82);
+const soot = mat(0x0f1014, .18, .76);
 
 function lantern(root: Group, x: number, y: number, z: number) {
   part(root, new CylinderGeometry(.17, .245, .44, 8), paper, x, y, z);

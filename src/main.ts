@@ -5,15 +5,13 @@ import { SoundManager } from './core/SoundManager';
 import { AIDebugger } from './ai/AIDebugger';
 import { ArenaCamera } from './core/ArenaCamera';
 import { GameLoop } from './core/GameLoop';
-import { InputManager, type AttackInput } from './core/InputManager';
+import { InputManager } from './core/InputManager';
 import { PerfProbe } from './core/PerfProbe';
 import { Battle } from './combat/Battle';
 import { Fighter, type Command } from './combat/Fighter';
-import { EMBER_FIELD_RADIUS, EMBER_FIELD_REACH } from './combat/BuildMoves';
 import type { Loadout } from './builds/Loadout';
 import { ImpactFrame } from './ui/ImpactFrame';
 import { HUD } from './ui/HUD';
-import { Telegraph } from './ui/Telegraph';
 import { lightArena } from './world/Atmosphere';
 import { createArena } from './world/Arena';
 import './style.css';
@@ -71,7 +69,6 @@ function start() {
     else { camera.punch(.10); camera.impact(.39); impact.play(); }
   });
   battle.field = battlefield;
-  const tag = new Telegraph(scene);
   let picking = true;
   const hud = new HUD(begin, () => {
     picking = true;
@@ -82,7 +79,7 @@ function start() {
     input.reset();
     hud.showMatch(battle);
   }, () => { if (battle.player) begin(battle.player.loadout); });
-  const input = new InputManager(hud.canvas, hud.dash, hud.ultimate, hud.skill, hud.jump);
+  const input = new InputManager(hud.canvas, hud.dash, hud.ultimate, hud.skill, hud.jump, hud.attack);
   hud.showSelection('start');
   hud.controls(
     () => { sound.toggle(); return sound.enabled; },
@@ -90,7 +87,7 @@ function start() {
     () => { input.reset(); battle.auto = !battle.auto; return battle.auto; },
   );
   const command: Command = { move: new Vector2(), aim: new Vector2() };
-  const attackAim = new Vector2(), superAim = new Vector2(), skillAim = new Vector2(), marker = new Vector2(), field = new Vector2();
+  const attackAim = new Vector2(), superAim = new Vector2(), skillAim = new Vector2(), marker = new Vector2();
 
   function begin(loadout: Loadout) {
     input.reset();
@@ -108,9 +105,7 @@ function start() {
   resize();
   camera.follow(marker, 0);
 
-  function screen(out: Vector2, x: number, y: number) {
-    return camera.screenDirection(out, x, y, 1);
-  }
+  /** Every attack and ability locks onto the closest visible enemy. There is no manual aim. */
   function autoAim(hero: Fighter, out: Vector2, enemiesOnly = false) {
     let best = Infinity;
     out.copy(hero.facing);
@@ -126,26 +121,6 @@ function start() {
     }
     return out;
   }
-  function getAim(hero: Fighter, out: Vector2, mode: 'attack' | 'super' | 'skill' = 'attack') {
-    const stick = mode === 'skill' ? input.skillStick : mode === 'super' ? input.superStick : input.right;
-    if (stick) {
-      if (Math.hypot(stick.dx, stick.dy) >= 6) return screen(out, stick.dx, stick.dy);
-      return autoAim(hero, out, mode !== 'attack');
-    }
-    if (input.mouse) {
-      camera.groundAt(input.mouse, out).sub(hero.position);
-      if (out.lengthSq() > .001) return out.normalize();
-    }
-    return command.move.lengthSq() > .002 ? out.copy(command.move).normalize() : out.copy(hero.facing);
-  }
-  function release(hero: Fighter, out: Vector2, request: AttackInput, enemiesOnly = false) {
-    if (request.direction) return screen(out, request.direction.x, request.direction.y);
-    if (request.aimAt) {
-      camera.groundAt(request.aimAt, out).sub(hero.position);
-      if (out.lengthSq() > .001) return out.normalize();
-    }
-    return autoAim(hero, out, enemiesOnly);
-  }
 
   loop.start(dt => {
     const hero = battle.player;
@@ -157,15 +132,16 @@ function start() {
     } else {
       camera.screenDirection(move, move.x, move.y, move.length());
     }
-    getAim(hero, command.aim);
+    if (move.lengthSq() > .002) command.aim.copy(move).normalize();
+    else autoAim(hero, command.aim);
     command.dash = hero.canDash && input.consumeDash();
     command.jump = hero.canJump && input.consumeJump();
-    const attack = hero.canAttack ? input.consumeAttack() : undefined;
-    const ultimate = hero.canSuper ? input.consumeSuper() : undefined;
-    const skill = hero.canSkill ? input.consumeSkill() : undefined;
-    command.attack = attack ? release(hero, attackAim, attack) : undefined;
-    command.super = ultimate ? release(hero, superAim, ultimate, true) : undefined;
-    command.skill = skill ? release(hero, skillAim, skill, true) : undefined;
+    const attack = hero.canAttack && input.consumeAttack();
+    const ultimate = hero.canSuper && input.consumeSuper();
+    const skill = hero.canSkill && input.consumeSkill();
+    command.attack = attack ? autoAim(hero, attackAim) : undefined;
+    command.super = ultimate ? autoAim(hero, superAim, true) : undefined;
+    command.skill = skill ? autoAim(hero, skillAim, true) : undefined;
     battle.tick(dt, command);
     if (battle.match.ended) {
       picking = true;
@@ -176,21 +152,7 @@ function start() {
     dt = graphics.frame(dt, picking);
     if (!dt) return;
     const hero = battle.player;
-    tag.update(marker, marker, false, 1, 1);
-    if (hero) {
-      camera.follow(hero.position, dt);
-      if (!battle.auto && !picking && hero.alive && (input.right || input.mouse || input.superStick || input.skillStick)) {
-        const mode = input.skillStick ? 'skill' : input.superStick ? 'super' : 'attack';
-        getAim(hero, marker, mode);
-        const shape = hero.definition[mode === 'skill' ? 'technique' : mode === 'super' ? 'ultimate' : 'attack'];
-        if (mode === 'super' && hero.build === 'ember') {
-          battle.aimPoint(hero.position, marker, EMBER_FIELD_REACH, field);
-          tag.update(field, marker, true, Math.PI * 2, EMBER_FIELD_RADIUS, undefined, hero.definition.color);
-        } else {
-          tag.update(hero.position, marker, true, shape.arc, shape.reach, 'width' in shape ? shape.width : undefined, hero.definition.color);
-        }
-      }
-    }
+    if (hero) camera.follow(hero.position, dt);
     battle.present(dt);
     contactShadows.update(battle.fighters);
     battle.flash(dt);

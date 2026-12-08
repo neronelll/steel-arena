@@ -15,6 +15,7 @@ export class HUD {
   readonly canvas = $<HTMLCanvasElement>('controls');
   readonly jump = $<HTMLButtonElement>('jump');
   readonly dash = $<HTMLButtonElement>('dash');
+  readonly attack = $<HTMLButtonElement>('attack');
   readonly skill = $<HTMLButtonElement>('skill');
   private skillValue = $('skill-value');
   private skillKey = $('skill-key');
@@ -114,63 +115,62 @@ export class HUD {
       const x = (this.anchor.x + 1) * this.width / 2;
       const y = (1 - this.anchor.y) * this.height / 2;
       if (x < 0 || x > this.width || y < 0 || y > this.height) continue;
-      this.ctx.fillStyle = '#13232ee8';
-      this.ctx.fillRect(x - 21, y - 4, 42, 8);
+      const ratio = Math.max(0, f.hp / f.maxHp);
+      this.ctx.fillStyle = '#05070be8';
+      this.ctx.fillRect(x - 26, y - 6, 52, 12);
+      this.ctx.fillStyle = '#2b3242';
+      this.ctx.fillRect(x - 24, y - 4, 48, 8);
       this.ctx.fillStyle = cssColor(f);
-      this.ctx.fillRect(x - 19, y - 2, 38 * f.hp / f.maxHp, 4);
+      this.ctx.fillRect(x - 24, y - 4, 48 * ratio, 8);
+      this.ctx.strokeStyle = f === hero ? '#f4e2bd' : '#000000c4';
+      this.ctx.lineWidth = 1;
+      this.ctx.strokeRect(x - 26, y - 6, 52, 12);
       for (let segment = 0; segment < 3; segment++) {
-        const left = x - 19 + segment * 13;
-        this.ctx.fillStyle = '#111824de';
-        this.ctx.fillRect(left, y + 5, 12, 3);
-        this.ctx.fillStyle = f.tactics.parry > 0 ? '#ffe19c' : '#5bddc7';
-        this.ctx.fillRect(left, y + 5, 12 * Math.max(0, Math.min(1, f.tactics.stamina - segment)), 3);
+        const left = x - 24 + segment * 16;
+        this.ctx.fillStyle = '#05070bc4';
+        this.ctx.fillRect(left, y + 8, 15, 4);
+        this.ctx.fillStyle = f.tactics.parry > 0 ? '#ffe9b8' : '#57e0cb';
+        this.ctx.fillRect(left, y + 8, 15 * Math.max(0, Math.min(1, f.tactics.stamina - segment)), 4);
       }
       if (f.tactics.posture > 0 || f.tactics.vulnerable > 0) {
-        this.ctx.fillStyle = f.tactics.vulnerable > 0 ? '#ff7539' : '#e5a159';
-        this.ctx.fillRect(x - 19, y + 10, 38 * (f.tactics.vulnerable || f.tactics.posture), 2);
+        this.ctx.fillStyle = f.tactics.vulnerable > 0 ? '#ff6a2e' : '#eaa45a';
+        this.ctx.fillRect(x - 24, y + 14, 48 * (f.tactics.vulnerable || f.tactics.posture), 3);
       }
       if (!debuggerUI.enabled) {
-        this.ctx.font = '700 10px system-ui';
+        this.ctx.font = '800 11px system-ui';
         this.ctx.textAlign = 'center';
-        this.ctx.lineWidth = 3;
-        this.ctx.strokeStyle = '#16131d';
+        this.ctx.lineWidth = 4;
+        this.ctx.strokeStyle = '#04060a';
         this.ctx.fillStyle = cssColor(f);
-        const label = (f === hero ? 'Ты' : names(f)) + ' · ' + f.definition.name;
-        this.ctx.strokeText(label, x, y - 8);
-        this.ctx.fillText(label, x, y - 8);
+        const label = (f === hero ? 'Ты' : names(f)) + '  ' + f.definition.name.toUpperCase();
+        this.ctx.strokeText(label, x, y - 12);
+        this.ctx.fillText(label, x, y - 12);
       }
       debuggerUI.callout(this.ctx, f, x, y);
-      if (f === hero) {
-        this.ctx.strokeStyle = '#efce9e';
-        this.ctx.lineWidth = 1;
-        this.ctx.strokeRect(x - 21, y - 4, 42, 8);
-      }
     }
+    this.lockMarker(battle, hero, camera);
     this.minimap.draw(this.ctx, battle, camera, this.width, this.height);
     if (hero.tactics.combo > 1) {
       const text = '×' + hero.tactics.combo + ' комбо';
       this.ctx.textAlign = 'center';
-      this.ctx.font = '900 19px system-ui';
-      this.ctx.lineWidth = 3;
-      this.ctx.strokeStyle = '#151018';
+      this.ctx.font = '900 21px system-ui';
+      this.ctx.lineWidth = 4;
+      this.ctx.strokeStyle = '#05070b';
       this.ctx.fillStyle = '#ffd28a';
-      this.ctx.strokeText(text, this.width / 2, this.height * .32);
-      this.ctx.fillText(text, this.width / 2, this.height * .32);
+      this.ctx.strokeText(text, this.width / 2, this.height * .30);
+      this.ctx.fillText(text, this.width / 2, this.height * .30);
     }
     debuggerUI.draw(this.ctx, camera, this.width, this.height, battle.activeBots);
     battle.damageNumbers.draw(this.ctx, camera, this.width, this.height, dt);
-    if (!battle.auto && (this.touch.matches || input.left || input.right)) {
+    if (!battle.auto && (this.touch.matches || input.left)) {
       const edge = Math.max(49, this.width * .072);
       const baseline = this.height - Math.max(86, this.height * .18);
-      const rightX = Math.min(this.width - 100, Math.max(this.width * .60, this.width - 177));
       this.stick(input.left ?? { x: edge, y: baseline, dx: 0, dy: 0 }, 'ХОДЬБА', !!input.left);
-      this.stick(input.right ?? { x: rightX, y: baseline - 16, dx: 0, dy: 0 }, 'УДАР', !!input.right);
     }
-    if (!battle.auto && input.superStick) this.stick(input.superStick, 'УЛЬТА', true, true);
-    this.skillKey.hidden = this.skill.hidden = battle.auto;
+    this.skillKey.hidden = this.skill.hidden = this.attack.hidden = battle.auto;
     this.skill.setAttribute('aria-disabled', String(!hero.canSkill));
-    this.skillValue.textContent = hero.tactics.skill > 0 ? Math.ceil(hero.tactics.skill) + 'с' : '◇';
-    if (!battle.auto && input.skillStick) this.stick(input.skillStick, hero.definition.short, true, true);
+    this.skillValue.textContent = hero.tactics.skill > 0 ? Math.ceil(hero.tactics.skill) + 'с' : 'ГОТОВ';
+    this.attack.setAttribute('aria-disabled', String(!hero.canAttack));
     this.jump.hidden = this.dash.hidden = this.ultimate.hidden = battle.auto;
     this.jump.toggleAttribute('data-cooling', !hero.canJump);
     this.dash.toggleAttribute('data-cooling', !hero.canDash);
@@ -200,24 +200,53 @@ export class HUD {
       this.respawn.textContent = 'Защита после возрождения · ' + Math.ceil(hero.protection) + ' с';
     }
   }
-  private stick(s: { x: number; y: number; dx: number; dy: number }, label: string, active: boolean, superStick = false) {
+  /** Thin brackets around the enemy that an ability will strike. */
+  private lockMarker(battle: Battle, hero: Battle['player'], camera: Camera) {
+    if (!hero) return;
+    let best = Infinity, target: Battle['fighters'][number] | undefined;
+    for (const f of battle.fighters) {
+      if (f === hero || !f.alive || !battle.visibleToPlayer(f)) continue;
+      const distance = f.position.distanceToSquared(hero.position);
+      if (distance < best) { best = distance; target = f; }
+    }
+    if (!target) return;
+    this.anchor.set(target.position.x, 1.55 + target.height, target.position.y).project(camera);
+    const x = (this.anchor.x + 1) * this.width / 2;
+    const y = (1 - this.anchor.y) * this.height / 2;
+    if (x < 0 || x > this.width || y < 0 || y > this.height) return;
+    const inReach = best <= (hero.definition.attack.reach + 1.9) ** 2;
+    const size = 15;
     const c = this.ctx;
-    c.lineWidth = 1.5;
-    c.fillStyle = '#12141ec4';
-    c.strokeStyle = superStick ? '#eec0ff' : active ? '#e4be8b' : '#b88f5caa';
+    c.save();
+    c.strokeStyle = inReach ? cssColor(hero) : '#ffffff5c';
+    c.lineWidth = inReach ? 2 : 1.4;
     c.beginPath();
-    c.arc(s.x, s.y, 36, 0, Math.PI * 2);
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+      c.moveTo(x + sx * size, y + sy * size - sy * 7);
+      c.lineTo(x + sx * size, y + sy * size);
+      c.lineTo(x + sx * size - sx * 7, y + sy * size);
+    }
+    c.stroke();
+    c.restore();
+  }
+  private stick(s: { x: number; y: number; dx: number; dy: number }, label: string, active: boolean) {
+    const c = this.ctx;
+    c.lineWidth = 2;
+    c.fillStyle = '#070a10b8';
+    c.strokeStyle = active ? '#e4be8b' : '#b88f5c99';
+    c.beginPath();
+    c.arc(s.x, s.y, 40, 0, Math.PI * 2);
     c.fill();
     c.stroke();
-    c.fillStyle = superStick ? '#ce83fff0' : active ? '#dfb178e8' : '#bd9c7599';
+    c.fillStyle = active ? '#dfb178e8' : '#bd9c7588';
     c.beginPath();
-    c.arc(s.x + s.dx * .70, s.y + s.dy * .70, active ? 16 : 9, 0, Math.PI * 2);
+    c.arc(s.x + s.dx * .70, s.y + s.dy * .70, active ? 18 : 10, 0, Math.PI * 2);
     c.fill();
     if (!active) {
       c.textAlign = 'center';
-      c.font = 'bold 9px system-ui';
+      c.font = '800 10px system-ui';
       c.fillStyle = '#fff6db';
-      c.fillText(label, s.x, s.y + 24);
+      c.fillText(label, s.x, s.y + 27);
     }
   }
 }

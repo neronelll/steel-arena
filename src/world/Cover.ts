@@ -15,10 +15,10 @@ export function createCover(arena: Group, stone: MeshStandardMaterial) {
   arena.add(blades);
   const motion = new GrassMotion(blades);
   const blade = new Object3D();
-  const colors = [0x304f43, 0x36594f, 0x193c37, 0x4e6d55, 0x6a7952].map(c => new Color(c));
+  const colors = [0x1a2b24, 0x20362c, 0x101e1a, 0x293a2d, 0x353d2c].map(c => new Color(c));
   let seed = 62963, index = 0;
   const rand = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
-  const soil = mat(0x24352f), border = mat(0x37423b);
+  const soil = mat(0x101814), border = mat(0x1b241e);
   for (const g of grassBeds) {
     box(arena, soil, g.hx * 2, .024, g.hz * 2, g.x, .013, g.z).castShadow = false;
     box(arena, border, g.hx * 2 + .14, .013, g.hz * 2 + .14, g.x, .008, g.z).castShadow = false;

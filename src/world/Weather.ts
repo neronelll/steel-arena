@@ -32,9 +32,9 @@ export class Weather {
   private readonly dummy = new Object3D();
   private readonly color = new Color();
   private readonly ashBase = new Color(0xffffff);
-  private readonly ashMood = new Color(0xffb08d);
-  private readonly mistBase = new Color(0x9fb3b5);
-  private readonly mistMood = new Color(0x7f4e50);
+  private readonly ashMood = new Color(0xb87456);
+  private readonly mistBase = new Color(0x66787c);
+  private readonly mistMood = new Color(0x4d2f33);
   private readonly wind = new Vector2();
   private time = 0;
   private gust = 0;
@@ -52,7 +52,7 @@ export class Weather {
         fall: .55 + random() * 1.15, drift: .32 + random() * .85,
         phase: random() * Math.PI * 2, size: .014 + random() * .027, petal: random() > .64,
       });
-      this.ash.setColorAt(i, new Color(i % 5 === 0 ? 0xe4b7b5 : i % 3 === 0 ? 0xcf9a83 : 0xa6a09a));
+      this.ash.setColorAt(i, new Color(i % 5 === 0 ? 0x96736f : i % 3 === 0 ? 0x7c6156 : 0x64615c));
     }
 
     const glow = new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .8,
@@ -71,7 +71,7 @@ export class Weather {
       this.motes.push({ x: x + (random() - .5) * 3.6, z: z + (random() - .5) * 3.2,
         height: .35 + random() * 2.1, phase: random() * Math.PI * 2, speed: .45 + random() * .9,
         reach: .35 + random() * .9 });
-      this.fireflies.setColorAt(i, new Color(i % 3 === 0 ? 0xb8f3b0 : i % 3 === 1 ? 0xffd27d : 0xffefb7));
+      this.fireflies.setColorAt(i, new Color(i % 3 === 0 ? 0x6fa76b : i % 3 === 1 ? 0xb88b4b : 0xcbb37d));
     }
 
     const mistMaterial = new MeshBasicMaterial({ map: hazeTexture(), color: 0x9fb3b5,
@@ -140,7 +140,7 @@ export class Weather {
     }
     this.fireflies.count = count;
     this.fireflies.instanceMatrix.needsUpdate = true;
-    (this.fireflies.material as MeshBasicMaterial).opacity = .55 + .32 * Math.sin(t * 1.7) ** 2 + mood * .1;
+    (this.fireflies.material as MeshBasicMaterial).opacity = .34 + .24 * Math.sin(t * 1.7) ** 2 + mood * .08;
 
     for (let i = 0; i < this.mistData.length; i++) {
       const m = this.mistData[i];

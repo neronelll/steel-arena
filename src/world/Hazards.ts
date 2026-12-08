@@ -8,11 +8,11 @@ import { batchStonework } from './BatchStonework';
 import { gates, ventPositions } from './Layout';
 import { box, group, mat, part } from './Models';
 
-const dark = mat(0x2d3035, .55, .44);
-const steel = mat(0x5a5f63, .72, .34);
-const ember = mat(0xff8e3b, .1, .42);
-ember.emissive.setHex(0xff4d12);
-ember.emissiveIntensity = 1.6;
+const dark = mat(0x171a1e, .62, .44);
+const steel = mat(0x33383d, .80, .32);
+const ember = mat(0xc9601f, .1, .44);
+ember.emissive.setHex(0x9c320a);
+ember.emissiveIntensity = .9;
 
 const ventPhases = [0, 2.1, 4.2, 6.3];
 const ventRadius = 1.48;
@@ -74,11 +74,11 @@ export class Hazards {
         box(base, steel, 2.05, .035, .13, 0, .18, slat * .39);
       }
       const root = group(scene, x, 0, z);
-      const ring = addDecal(root, new RingGeometry(1.18, 1.46, 32), basic(0xffa04e, .15), 0, .20, 0) as Mesh<RingGeometry, MeshBasicMaterial>;
+      const ring = addDecal(root, new RingGeometry(1.18, 1.46, 32), basic(0xd9772f, .12), 0, .20, 0) as Mesh<RingGeometry, MeshBasicMaterial>;
       ring.rotation.x = -Math.PI / 2;
-      const outer = addDecal(root, new ConeGeometry(1.02, 3.6, 10, 1, true), basic(0xff7424, .58), 0, 1.93, 0) as Mesh<ConeGeometry, MeshBasicMaterial>;
+      const outer = addDecal(root, new ConeGeometry(1.02, 3.6, 10, 1, true), basic(0xc4461a, .42), 0, 1.93, 0) as Mesh<ConeGeometry, MeshBasicMaterial>;
       outer.visible = false;
-      const inner = addDecal(root, new ConeGeometry(.51, 2.55, 8, 1, true), basic(0xffd47a, .72), 0, 1.34, 0) as Mesh<ConeGeometry, MeshBasicMaterial>;
+      const inner = addDecal(root, new ConeGeometry(.51, 2.55, 8, 1, true), basic(0xf0a94e, .58), 0, 1.34, 0) as Mesh<ConeGeometry, MeshBasicMaterial>;
       inner.visible = false;
       this.vents.push({ root, ring, outer, inner, position: new Vector2(x, z),
         phase: ventPhases[index], wasActive: false, wasWarning: false, struck: new Set() });
@@ -108,7 +108,7 @@ export class Hazards {
       glow.position.set(0, -2.12, 0);
       glow.castShadow = false;
       arm.add(glow);
-      const warning = addDecal(root, new PlaneGeometry(.44, 4.6), basic(0xff9942, .18), 0, .035, 0) as Mesh<PlaneGeometry, MeshBasicMaterial>;
+      const warning = addDecal(root, new PlaneGeometry(.44, 4.6), basic(0xd27a30, .16), 0, .035, 0) as Mesh<PlaneGeometry, MeshBasicMaterial>;
       warning.rotation.x = -Math.PI / 2;
       this.swings.push({ root, arm, warning, position: new Vector2(x, z),
         phase: z > 0 ? Math.PI : 0, yaw, struck: new Set(), wasNear: false });
@@ -150,7 +150,7 @@ export class Hazards {
 
       vent.ring.material.opacity = active ? .54 : warning
         ? .18 + .30 * (.5 + .5 * Math.sin(this.time * 13 + vent.phase)) : .10;
-      vent.ring.material.color.setHex(active ? 0xffc576 : warning ? 0xffa04e : 0x9b7855);
+      vent.      ring.material.color.setHex(active ? 0xe9a458 : warning ? 0xc9772f : 0x574433);
       const pulse = active ? 1.22 + Math.sin(this.time * 22 + vent.phase) * .08 : 1;
       vent.ring.scale.setScalar(pulse);
       vent.outer.visible = vent.inner.visible = active;
@@ -160,8 +160,8 @@ export class Hazards {
         vent.outer.rotation.y += dt * 1.4;
         vent.inner.scale.set(.94, flicker * 1.08, .94);
         vent.inner.rotation.y -= dt * 2.2;
-        vent.outer.material.opacity = .48 + flicker * .16;
-        vent.inner.material.opacity = .62 + flicker * .14;
+        vent.outer.material.opacity = .34 + flicker * .14;
+        vent.inner.material.opacity = .48 + flicker * .12;
       }
       if (!active) continue;
       for (const foe of battle.fighters) {

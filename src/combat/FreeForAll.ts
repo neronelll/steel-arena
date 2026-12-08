@@ -3,7 +3,7 @@ import type { Fighter } from './Fighter';
 export const KILL_LIMIT = 10;
 const TIME_LIMIT = 180;
 export const callsigns = ['Ты', 'Аки', 'Рин', 'Кай', 'Сора', 'Юки', 'Рэй', 'Хаку'] as const;
-export const fighterColors = [0xffe6a9, 0xf080a7, 0x7ae1c9, 0xa999fd, 0xf29a68, 0x77c8fc, 0xf3da74, 0xbae383] as const;
+export const fighterColors = [0xe8c98a, 0xd85f86, 0x4fbfa8, 0x8c7ce0, 0xe0784a, 0x5aa6d8, 0xd6c04f, 0x93b25e] as const;
 export const names = (f: Fighter) => callsigns[f.id];
 export const colors = (f: Fighter) => fighterColors[f.id];
 export const cssColor = (f: Fighter) => '#' + colors(f).toString(16).padStart(6, '0');

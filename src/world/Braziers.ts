@@ -12,9 +12,9 @@ function fireMap() {
   canvas.width = canvas.height = 128;
   const c = canvas.getContext('2d')!;
   const g = c.createLinearGradient(0, 18, 0, 120);
-  g.addColorStop(0, '#ff751000'); g.addColorStop(.24, '#fa63141d');
-  g.addColorStop(.59, '#ff9524bb'); g.addColorStop(.82, '#ffd353ee');
-  g.addColorStop(1, '#fff3b500');
+  g.addColorStop(0, '#b8400800'); g.addColorStop(.24, '#b03d0c1d');
+  g.addColorStop(.59, '#cf6714a8'); g.addColorStop(.82, '#eda43ad4');
+  g.addColorStop(1, '#f2cf8500');
   c.fillStyle = g;
   c.beginPath();
   c.moveTo(63, 8);
@@ -35,15 +35,15 @@ export class Braziers {
   private color = new Color();
   private time = 0;
   private elapsed = 0;
-  private light = new PointLight(0xffad6b, 22, 7.5, 2);
+  private light = new PointLight(0xd0823f, 13, 7.5, 2);
   private sparks: { phase: number; x: number; z: number; rate: number; y: number; size: number }[] = [];
 
   constructor(scene: Scene) {
-    const steel = mat(0x32353a, .76, .35);
-    const rim = mat(0x91644c, .73, .36);
-    const coals = mat(0x492c21, .08, .93);
-    coals.emissive.setHex(0x9b2b08);
-    coals.emissiveIntensity = .85;
+    const steel = mat(0x1e2126, .84, .34);
+    const rim = mat(0x573b2b, .78, .36);
+    const coals = mat(0x2e1b14, .10, .94);
+    coals.emissive.setHex(0x7a2106);
+    coals.emissiveIntensity = .60;
     const fixtures = new Group();
     scene.add(fixtures, this.light);
     const map = fireMap();
@@ -71,7 +71,7 @@ export class Braziers {
         prong.rotation.x = -Math.sin(a) * .21;
       }
       const flames = [-1, 0, 1].map((side, i) => {
-        const flame = new Sprite(new SpriteMaterial({ map, color: i === 1 ? 0xffe6aa : 0xffa853,
+        const flame = new Sprite(new SpriteMaterial({ map, color: i === 1 ? 0xf2bd7c : 0xd4742b,
           blending: AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
         flame.position.set(side * .18, .85, side * .06);
         root.add(flame);
@@ -106,7 +106,7 @@ export class Braziers {
       if (distance < closest) {
         closest = distance;
         this.light.position.set(root.position.x, 1.45, root.position.z);
-        this.light.intensity = 25 + Math.sin(t * 11 + j * 2) * 3.8;
+        this.light.intensity = 15 + Math.sin(t * 11 + j * 2) * 2.6;
       }
       flames.forEach((f, i) => {
         f.visible = distance < 25 ** 2;
@@ -115,7 +115,7 @@ export class Braziers {
         f.scale.set(.44 + Math.sin(p) * .07, .82 + Math.sin(p + 1.4) * .16, 1);
         f.position.y = .79 + (f.scale.y - .82) * .42;
         f.material.rotation = Math.sin(p * .51) * .14;
-        f.material.opacity = .53 + .11 * Math.sin(p);
+        f.material.opacity = .40 + .09 * Math.sin(p);
       });
     });
     this.light.intensity *= Math.max(0, 1 - closest / (23 * 23));
@@ -130,7 +130,7 @@ export class Braziers {
       this.dummy.rotation.z = Math.sin(t * 2 + i) * .38;
       this.dummy.updateMatrix();
       this.ember.setMatrixAt(count, this.dummy.matrix);
-      this.ember.setColorAt(count++, this.color.setHex(i % 3 === 0 ? 0xffc584 : 0xb3683e));
+      this.ember.setColorAt(count++, this.color.setHex(i % 3 === 0 ? 0xdfa05c : 0x8c4a27));
     });
     this.ember.count = count;
     if (count) {

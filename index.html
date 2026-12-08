@@ -26,14 +26,15 @@
       </div>
       <output id="perf" aria-label="Производительность" hidden></output>
       <button id="change" type="button"><strong id="build-name">Тень</strong><span>Сменить билд</span></button>
-      <div class="help">WASD / ПКМ · Движение &nbsp; ЛКМ · Удар &nbsp; Space · Рывок &nbsp; F · Прыжок &nbsp; E · Ульта<span id="skill-key" hidden> &nbsp; Q · Приём</span></div>
+      <div class="help">WASD / ПКМ · Движение &nbsp; ЛКМ · Удар &nbsp; Space · Рывок &nbsp; F · Прыжок &nbsp; Q · Приём &nbsp; E · Ульта<span id="skill-key" hidden> &nbsp; Q · Приём</span> &nbsp; <em>все удары бьют по авто-цели</em></div>
       <canvas id="controls" aria-label="Управление"></canvas>
       <button class="action" id="jump" type="button" aria-label="Прыжок (F)"><b aria-hidden="true">⌃</b><span>ПРЫЖОК</span></button>
       <button class="action" id="dash" type="button" aria-label="Рывок"><b aria-hidden="true">»</b><span>РЫВОК</span></button>
-      <button class="action" id="ultimate" type="button" aria-label="Ульта" aria-disabled="true"><b id="charge">0%</b><span>УЛЬТА</span></button>
+      <button class="action" id="ultimate" type="button" aria-label="Ульта (E)" aria-disabled="true"><b id="charge">0%</b><span>УЛЬТА</span></button>
       <button class="action" id="skill" type="button" aria-label="Приём (Q)" aria-disabled="true" hidden>
-        <b id="skill-value">◇</b><span id="skill-label">КУНАИ</span>
+        <b id="skill-value">ГОТОВ</b><span id="skill-label">КУНАИ</span>
       </button>
+      <button class="action" id="attack" type="button" aria-label="Удар — авто-цель" aria-disabled="false"><b aria-hidden="true">⚔</b><span>УДАР</span></button>
       <div id="shadow-title" aria-hidden="true">ШКВАЛ ИЗ ТЕНИ</div>
       <div id="respawn" hidden></div>
     </div>

@@ -34,7 +34,7 @@ void main() {
     v=mask*(.72*band(p.y,.056)+.46*band(abs(p.y)-(.10+.25*abs(p.x)),.049));
   }
   float core=smoothstep(.57,1.1,v);
-  gl_FragColor=vec4(mix(violet,vec3(1.,.88,1.),core),clamp(v,0.,1.)*fade*.90);
+  gl_FragColor=vec4(mix(violet*.62,vec3(.92,.80,1.),core),clamp(v,0.,1.)*fade*.70);
   #include <colorspace_fragment>
 }`;
 export class ShadowFX {
@@ -45,7 +45,7 @@ export class ShadowFX {
     this.items = Array.from({ length: 44 }, () => {
       const material = new ShaderMaterial({ vertexShader, fragmentShader, transparent: true, depthWrite: false,
         blending: AdditiveBlending, side: DoubleSide,
-        uniforms: { time: { value: 0 }, style: { value: 0 }, violet: { value: new Color(0xb059f4) } } });
+        uniforms: { time: { value: 0 }, style: { value: 0 }, violet: { value: new Color(0x7a2bc4) } } });
       const mesh = new Mesh(geometry, material);
       mesh.visible = false; mesh.renderOrder = 3;
       scene.add(mesh);

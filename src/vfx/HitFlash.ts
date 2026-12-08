@@ -15,8 +15,8 @@ export class HitFlash {
       if (!finish) {
         const original = privateFade ? source.clone() : source;
         const flash = original.clone();
-        flash.emissive.setHex(0xffe6bc);
-        flash.emissiveIntensity = .52;
+        flash.emissive.setHex(0xffd29a);
+        flash.emissiveIntensity = .34;
         finish = { original, flash, alpha: original.opacity, owned: privateFade };
         this.finishes.set(source, finish);
       }

@@ -1,72 +1,52 @@
 import { Vector2 } from 'three';
 
 type Stick = { id: number; x: number; y: number; dx: number; dy: number };
-export type AttackInput = { direction?: Vector2; aimAt?: Vector2; at?: number };
 const BUFFER_MS = 160;
 
 export class InputManager {
   left?: Stick;
-  right?: Stick;
-  superStick?: Stick;
-  skillStick?: Stick;
   mouse?: Vector2;
-  private mousePressed = false;
   private mouseMoving = false;
   private readonly gamepadVector = new Vector2();
   private gamepadButtons = 0;
   private gamepadAvailable = true;
   private keys = new Set<string>();
-  private attacks: AttackInput[] = [];
-  private supers: AttackInput[] = [];
-  private skills: AttackInput[] = [];
+  private attackQueued = 0;
+  private superQueued = 0;
+  private skillQueued = 0;
   private dashQueued = 0;
   private jumpQueued = 0;
   readonly stickRadius = 56;
 
-  constructor(canvas: HTMLCanvasElement, dash: HTMLButtonElement, ultimate: HTMLButtonElement, skill: HTMLButtonElement, jump: HTMLButtonElement) {
+  constructor(canvas: HTMLCanvasElement, dash: HTMLButtonElement, ultimate: HTMLButtonElement,
+    skill: HTMLButtonElement, jump: HTMLButtonElement, attack: HTMLButtonElement) {
     canvas.addEventListener('contextmenu', e => e.preventDefault());
     canvas.addEventListener('pointerdown', e => {
       if (e.pointerType === 'mouse') return;
       e.preventDefault();
       this.mouse = undefined;
-      const side = e.clientX < innerWidth / 2 ? 'left' : 'right';
-      if (this[side]) return;
+      if (e.clientX > innerWidth / 2 || this.left) return;
       canvas.setPointerCapture(e.pointerId);
-      this[side] = this.create(e);
+      this.left = this.create(e);
     });
     canvas.addEventListener('pointermove', e => {
       if (e.pointerType === 'mouse') return;
-      for (const stick of [this.left, this.right]) if (stick?.id === e.pointerId) this.updateStick(stick, e);
+      if (this.left?.id === e.pointerId) this.updateStick(this.left, e);
     });
     const finish = (e: PointerEvent) => {
       if (e.pointerType === 'mouse') return;
       if (this.left?.id === e.pointerId) this.left = undefined;
-      if (this.right?.id !== e.pointerId) return;
-      if (e.type === 'pointerup') {
-        this.updateStick(this.right, e);
-        this.enqueue(this.attacks, this.fromStick(this.right));
-      }
-      this.right = undefined;
     };
     for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
       canvas.addEventListener(event, finish);
     }
     canvas.addEventListener('mousedown', e => {
-      if (e.button !== 0 && e.button !== 2) return;
-      this.aimMouse(e);
-      if (e.button === 0) this.mousePressed = true;
-      else this.mouseMoving = true;
+      if (e.button === 0) this.attackQueued = performance.now();
+      if (e.button === 2) { this.aimMouse(e); this.mouseMoving = true; }
     });
-    window.addEventListener('mousemove', e => {
-      this.aimMouse(e);
-    });
-    window.addEventListener('mouseup', e => {
-      if (e.button === 0 && this.mousePressed) {
-        this.mousePressed = false;
-        this.enqueue(this.attacks, { aimAt: new Vector2(e.clientX, e.clientY) });
-      }
-      if (e.button === 2) this.mouseMoving = false;
-    });
+    window.addEventListener('mousemove', e => { if (this.mouseMoving) this.aimMouse(e); });
+    window.addEventListener('mouseup', e => { if (e.button === 2) this.mouseMoving = false; });
+
     dash.addEventListener('pointerdown', e => {
       if (e.button !== 0) return;
       e.preventDefault();
@@ -79,16 +59,20 @@ export class InputManager {
       this.jumpQueued = performance.now();
     });
     jump.addEventListener('click', e => { if (e.detail === 0) this.jumpQueued = performance.now(); });
-    this.bindAbility(ultimate, 'superStick', this.supers);
-    this.bindAbility(skill, 'skillStick', this.skills);
+
+    this.bindButton(attack, () => { this.attackQueued = performance.now(); });
+    this.bindButton(ultimate, () => { this.superQueued = performance.now(); });
+    this.bindButton(skill, () => { this.skillQueued = performance.now(); });
+
     window.addEventListener('keydown', e => {
       if (!['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyF', 'KeyE', 'KeyQ'].includes(e.code)) return;
       if (e.code === 'Space' && e.target instanceof HTMLButtonElement) return;
       e.preventDefault();
-      if (e.code === 'Space' && !e.repeat) this.dashQueued = performance.now();
-      if (e.code === 'KeyF' && !e.repeat) this.jumpQueued = performance.now();
-      if (e.code === 'KeyE' && !e.repeat) this.keyboardAbility(this.supers);
-      if (e.code === 'KeyQ' && !e.repeat) this.keyboardAbility(this.skills);
+      if (e.repeat) return;
+      if (e.code === 'Space') this.dashQueued = performance.now();
+      if (e.code === 'KeyF') this.jumpQueued = performance.now();
+      if (e.code === 'KeyE') this.superQueued = performance.now();
+      if (e.code === 'KeyQ') this.skillQueued = performance.now();
       this.keys.add(e.code);
     });
     window.addEventListener('keyup', e => this.keys.delete(e.code));
@@ -97,12 +81,11 @@ export class InputManager {
 
   reset() {
     this.keys.clear();
-    this.left = this.right = this.superStick = this.skillStick = undefined;
+    this.left = undefined;
     this.mouse = undefined;
-    this.mousePressed = this.mouseMoving = false;
+    this.mouseMoving = false;
     this.gamepadButtons = 0;
-    this.attacks.length = this.supers.length = this.skills.length = 0;
-    this.dashQueued = this.jumpQueued = 0;
+    this.attackQueued = this.superQueued = this.skillQueued = this.dashQueued = this.jumpQueued = 0;
   }
   private create(e: PointerEvent) {
     return { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
@@ -114,39 +97,14 @@ export class InputManager {
     stick.dx = dx * scale;
     stick.dy = dy * scale;
   }
-  private fromStick(stick: Stick): AttackInput {
-    const direction = new Vector2(stick.dx, stick.dy);
-    return { direction: direction.lengthSq() < 36 ? undefined : direction.normalize() };
-  }
-  private keyboardAbility(queue: AttackInput[]) {
-    this.enqueue(queue, { aimAt: this.mouse?.clone() });
-  }
-  private bindAbility(button: HTMLButtonElement, key: 'superStick' | 'skillStick', queue: AttackInput[]) {
+  private bindButton(button: HTMLButtonElement, fire: () => void) {
     button.addEventListener('pointerdown', e => {
-      if (e.button !== 0 || this[key] || button.hidden || button.getAttribute('aria-disabled') === 'true') return;
+      if (e.button !== 0 || button.hidden || button.getAttribute('aria-disabled') === 'true') return;
       e.preventDefault();
-      button.setPointerCapture(e.pointerId);
-      this[key] = this.create(e);
+      fire();
     });
-    button.addEventListener('pointermove', e => {
-      const stick = this[key];
-      if (stick?.id === e.pointerId) this.updateStick(stick, e);
-    });
-    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
-      button.addEventListener(event, e => {
-        const stick = this[key];
-        if (stick?.id !== e.pointerId) return;
-        if (event === 'pointerup') {
-          this.updateStick(stick, e);
-          const shot = this.fromStick(stick);
-          if (!shot.direction && e.pointerType === 'mouse' && this.mouse) shot.aimAt = this.mouse.clone();
-          this.enqueue(queue, shot);
-        }
-        this[key] = undefined;
-      });
-    }
     button.addEventListener('click', e => {
-      if (e.detail === 0 && !button.hidden && button.getAttribute('aria-disabled') !== 'true') this.keyboardAbility(queue);
+      if (e.detail === 0 && !button.hidden && button.getAttribute('aria-disabled') !== 'true') fire();
     });
   }
   private aimMouse(e: MouseEvent) { (this.mouse ??= new Vector2()).set(e.clientX, e.clientY); }
@@ -164,10 +122,15 @@ export class InputManager {
     }
     const [x = 0, y = 0] = gamepad.axes;
     this.addAnalog(p, x, y, .17);
-    const buttons = Number(!!gamepad.buttons[0]?.pressed) + 2 * Number(!!gamepad.buttons[1]?.pressed);
+    const pressed = (index: number) => Number(!!gamepad.buttons[index]?.pressed);
+    const buttons = pressed(0) + 2 * pressed(1) + 4 * pressed(2) + 8 * pressed(3) + 16 * pressed(5);
     const newPress = buttons & ~this.gamepadButtons;
-    if (newPress & 1) this.jumpQueued = performance.now();
-    if (newPress & 2) this.dashQueued = performance.now();
+    const now = performance.now();
+    if (newPress & 1) this.jumpQueued = now;
+    if (newPress & 2) this.dashQueued = now;
+    if (newPress & 4) this.attackQueued = now;
+    if (newPress & 8) this.skillQueued = now;
+    if (newPress & 16) this.superQueued = now;
     this.gamepadButtons = buttons;
     return p.clampLength(0, 1);
   }
@@ -188,22 +151,13 @@ export class InputManager {
     out.addScaledVector(this.gamepadVector.set(x, y), remapped / magnitude);
   }
 
-  private enqueue(queue: AttackInput[], attack: AttackInput) {
-    if (queue.length < 2) queue.push({ ...attack, at: performance.now() });
+  private take(value: number) {
+    const queued = value > 0 && performance.now() - value <= BUFFER_MS;
+    return queued;
   }
-  private fresh(queue: AttackInput[]) {
-    const now = performance.now();
-    while (queue.length && now - (queue[0].at ?? now) > BUFFER_MS) queue.shift();
-    return queue;
-  }
-  consumeAttack() { return this.fresh(this.attacks).shift(); }
-  consumeSkill() { return this.fresh(this.skills).shift(); }
-  consumeSuper() { return this.fresh(this.supers).shift(); }
-  private timed(value: number) { return value > 0 && performance.now() - value <= BUFFER_MS; }
-  consumeJump() { const queued = this.timed(this.jumpQueued); this.jumpQueued = 0; return queued; }
-  consumeDash() {
-    const value = this.timed(this.dashQueued);
-    this.dashQueued = 0;
-    return value;
-  }
+  consumeAttack() { const fired = this.take(this.attackQueued); this.attackQueued = 0; return fired; }
+  consumeSkill() { const fired = this.take(this.skillQueued); this.skillQueued = 0; return fired; }
+  consumeSuper() { const fired = this.take(this.superQueued); this.superQueued = 0; return fired; }
+  consumeJump() { const queued = this.take(this.jumpQueued); this.jumpQueued = 0; return queued; }
+  consumeDash() { const queued = this.take(this.dashQueued); this.dashQueued = 0; return queued; }
 }

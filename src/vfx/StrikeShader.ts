@@ -95,15 +95,15 @@ void main() {
     float sparks = pow(abs(sin(a * 51. + age*13.)), 16.)
       * ink(r - drag - .13 - .095 * sin(a * 13. + age*9.), .045);
     float lineCore = ink(r-drag, .063) * shape + .69*ink(r-drag+.127,.039) * (1.-shape*.46);
-    vec3 inkColor = mix(tint * .72, vec3(1.,.47,.26), smoothstep(.56,.94,.5+sin(a+age*3.)*.52));
-    inkColor = mix(inkColor, vec3(1.,.96,.89), clamp(lineCore*.87+sparks*.76,0.,1.));
-    gl_FragColor = vec4(inkColor, min(1., lineCore*.80 + sparks*.74 + .30*ink(r-drag,.19)*shape) * fade);
+    vec3 inkColor = mix(tint * .55, vec3(.86,.36,.16), smoothstep(.56,.94,.5+sin(a+age*3.)*.52));
+    inkColor = mix(inkColor, vec3(.96,.90,.80), clamp(lineCore*.87+sparks*.76,0.,1.));
+    gl_FragColor = vec4(inkColor, min(.86, lineCore*.68 + sparks*.60 + .24*ink(r-drag,.19)*shape) * fade);
     #include <colorspace_fragment>
     return;
   }
-  float colorMix = smoothstep(.12, .92, hot);
-  vec3 pigment = mix(tint, vec3(dot(tint, vec3(.2126, .7152, .0722))), .29);
-  vec3 radiance = mix(pigment, vec3(.90, .91, .87), colorMix);
-  gl_FragColor = vec4(radiance, min(.88, hot * .83 + fringe * .25) * fade);
+  float colorMix = smoothstep(.30, .96, hot);
+  vec3 pigment = mix(tint * .64, vec3(dot(tint, vec3(.2126, .7152, .0722))), .34);
+  vec3 radiance = mix(pigment, vec3(.86, .87, .84), colorMix);
+  gl_FragColor = vec4(radiance, min(.74, hot * .68 + fringe * .19) * fade);
   #include <colorspace_fragment>
 }`;

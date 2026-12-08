@@ -15,12 +15,12 @@ export class MoonGarden {
   private time = 0;
   private canopies: { x: number; z: number; ink: MeshStandardMaterial }[] = [];
   constructor(root: Group) {
-    const bank = mat(0x4e5368, .38, .67);
-    const trunk = mat(0x4d3039, .04, .75);
-    const crown = mat(0xffffff, .04, .86);
+    const bank = mat(0x262a33, .44, .65);
+    const trunk = mat(0x241a1d, .06, .78);
+    const crown = mat(0xffffff, .06, .88);
     crown.vertexColors = true;
-    const leaf = mat(0x597d63, .05, .86);
-    const stalk = mat(0x3a6254, .12, .68);
+    const leaf = mat(0x2b3f31, .08, .86);
+    const stalk = mat(0x1e332a, .16, .68);
     const rng = seeded(6901);
     this.water = new ShaderMaterial({
       uniforms: { time: { value: 0 } },
@@ -31,7 +31,7 @@ export class MoonGarden {
         float wave = sin(p.x*66.0 + p.y*24.0 + time*1.35) + .80*sin(p.y*70.0 - p.x*29.0 - time*1.14);
         float thread = smoothstep(1.46,1.80,wave);
         float glow = exp(-8.0*length(p-vec2(.65,.39)));
-        gl_FragColor=vec4(vec3(.021,.097,.128) + vec3(.08,.27,.39)*(thread*.60+glow*.91),1.);
+        gl_FragColor=vec4(vec3(.008,.032,.046) + vec3(.03,.13,.20)*(thread*.55+glow*.70),1.);
         #include <colorspace_fragment>
       }`,
     });
@@ -56,7 +56,7 @@ export class MoonGarden {
           const form = new IcosahedronGeometry(size, k === 0 ? 1 : 0);
           const vertices = form.attributes.position;
           const shades: number[] = [];
-          const deep = new Color(0x755359), pale = new Color(k % 2 ? 0xcba5a6 : 0xd4b2a8);
+          const deep = new Color(0x37222a), pale = new Color(k % 2 ? 0x6d474d : 0x7a5350);
           for (let n = 0; n < vertices.count; n++) {
             const edge = Math.max(.25, Math.min(1, .61 + vertices.getY(n) / size * .30 + rng() * .19));
             const shade = deep.clone().lerp(pale, edge);
@@ -92,7 +92,7 @@ export class MoonGarden {
     root.add(this.petals);
     cherryTrees.forEach(([x, z]) => {
       for (let i = 0; i < 6; i++) {
-        this.petals.setColorAt(this.origins.length, new Color(i % 2 ? 0xc69c9f : 0xb3868d));
+        this.petals.setColorAt(this.origins.length, new Color(i % 2 ? 0x6b4046 : 0x543238));
         this.origins.push([x + (rng() - .5) * 1.7, z + (rng() - .5) * 1.7, rng(), rng()]);
       }
     });

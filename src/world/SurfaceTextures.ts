@@ -24,7 +24,7 @@ export function slate(x = 1, y = 1) {
   const size = 512;
   const color = layer(size), height = layer(size);
   const random = seeded(93671);
-  for (const [ctx, fill] of [[color.ctx, '#161b1f'], [height.ctx, '#404040']] as const) {
+  for (const [ctx, fill] of [[color.ctx, '#0b0e12'], [height.ctx, '#404040']] as const) {
     ctx.fillStyle = fill;
     ctx.fillRect(0, 0, size, size);
   }
@@ -33,7 +33,7 @@ export function slate(x = 1, y = 1) {
   for (let row = 0; row < 6; row++) for (let col = -1; col < 6; col++) {
     const left = col * step + (row % 2) * step / 2;
     const top = row * step;
-    const n = Math.round(58 + random() * 28);
+    const n = Math.round(34 + random() * 20);
     const warmth = Math.round(random() * 9) - 3;
     const chip = 3 + random() * 8;
     const points = [[3,chip],[chip,3],[step-8,3],[step-3,9],[step-3,step-chip],
@@ -77,7 +77,7 @@ export function slate(x = 1, y = 1) {
       }
     }
   }
-  const material = mat(0xffffff, .07, .86);
+  const material = mat(0xffffff, .12, .82);
   material.map = texture(color.canvas, true, x, y);
   material.bumpMap = texture(height.canvas, false, x, y);
   material.bumpScale = .028;
@@ -88,7 +88,7 @@ export function timber() {
   const { ctx, canvas } = layer(256);
   const { ctx: bump, canvas: relief } = layer(256);
   const random = seeded(371);
-  ctx.fillStyle = '#514037';
+  ctx.fillStyle = '#2c211b';
   ctx.fillRect(0, 0, 256, 256);
   bump.fillStyle = '#999';
   bump.fillRect(0, 0, 256, 256);

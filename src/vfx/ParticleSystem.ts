@@ -67,8 +67,8 @@ export class ParticleSystem {
       this.dummy.scale.set(scale, scale * (wood ? 3.6 : p.style === 'steel' ? 3 : 1.4), scale * .73);
       this.dummy.updateMatrix();
       this.mesh.setMatrixAt(count, this.dummy.matrix);
-      const pigment = wood ? (p.tone > .44 ? 0x713619 : 0xc19065) : p.style === 'steel'
-        ? (p.tone > .65 ? 0xfff6d5 : p.tone > .25 ? 0xe9a456 : 0xd37b46) : p.style === 'ember' ? (p.tone > .53 ? 0xffb52b : 0xfa5026) : p.style === 'focus' ? 0xffe6a1 : 0xa28466;
+      const pigment = wood ? (p.tone > .44 ? 0x4a2410 : 0x7d5a3d) : p.style === 'steel'
+        ? (p.tone > .65 ? 0xf0dfbb : p.tone > .25 ? 0xc58543 : 0xa2602e) : p.style === 'ember' ? (p.tone > .53 ? 0xe88a1c : 0xc43d0d) : p.style === 'focus' ? 0xe8c78c : 0x6b5a49;
       this.color.setHex(pigment);
       this.mesh.setColorAt(count++, this.color);
     }

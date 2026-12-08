@@ -1,9 +1,9 @@
 import { CapsuleGeometry, CylinderGeometry, Group, MathUtils, Vector2, Vector3 } from 'three';
 import { box, group, mat, part } from '../world/Models';
 
-const blue = mat(0x235e81);
-const armor = mat(0x799fad, .65, .30);
-const dark = mat(0x253238);
+const blue = mat(0x161b24);
+const armor = mat(0x343b44, .74, .33);
+const dark = mat(0x0b0d12);
 const up = new Vector3(0, 1, 0);
 const joint = new CapsuleGeometry(.12, .17, 3, 6);
 joint.userData.shared = true;

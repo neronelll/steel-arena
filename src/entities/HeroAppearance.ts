@@ -7,27 +7,27 @@ import { batchRigidParts } from './BatchRig';
 import { AssassinCloth, hood } from './AssassinCloth';
 import { box, group, mat, part } from '../world/Models';
 
-const lining = mat(0x151928, .18, .72);
-const trim = mat(0xadb3bf, .63, .34);
-const mask = mat(0x303443, .28, .53);
+const lining = mat(0x07090f, .22, .74);
+const trim = mat(0x6b737f, .82, .30);
+const mask = mat(0x0d1016, .32, .55);
 
 export class HeroAppearance {
   private cloth;
   constructor(hero: HeroBase, build: BuildId, id: number) {
     const bright = fighterColors[id];
     const style = buildStyles[build];
-    const accent = mat(style.crest, .39, .66);
-    accent.emissive.copy(accent.color).multiplyScalar(.09);
+    const accent = mat(style.crest, .52, .48);
+    accent.emissive.copy(accent.color).multiplyScalar(.24);
     const robe = buildCloth(build);
     hero.uniform.color.copy(robe);
-    hero.plates.color.copy(robe).lerp(new Color(0x687078), .35);
+    hero.plates.color.copy(robe).lerp(new Color(0x464d58), .30);
     hero.plates.emissive.setHex(bright);
-    hero.plates.emissiveIntensity = .032;
+    hero.plates.emissiveIntensity = .022;
     hero.locomotion = style;
     hero.root.scale.set(style.breadth, style.height, style.breadth);
 
     const marker = new Mesh(new RingGeometry(.46, id === 0 ? .57 : .525, 36), new MeshBasicMaterial({
-      color: bright, transparent: true, opacity: id === 0 ? .78 : .59, depthWrite: false,
+      color: bright, transparent: true, opacity: id === 0 ? .58 : .38, depthWrite: false,
     }));
     marker.position.y = .024;
     marker.rotation.x = -Math.PI / 2;
@@ -41,7 +41,14 @@ export class HeroAppearance {
     face.scale.set(1.05, .69, .86);
     const brow = part(head, new CapsuleGeometry(.078, .21, 3, 9), lining, 0, .031, .185);
     brow.rotation.z = Math.PI / 2;
+    // Lit eye slits read as a face under the hood without any cartoon features.
+    const eye = mat(bright, .10, .22);
+    eye.emissive.setHex(bright);
+    eye.emissiveIntensity = 1.35;
     for (const side of [-1, 1]) {
+      const slit = box(head, eye, .066, .018, .022, side * .070, .044, .248);
+      slit.rotation.z = side * -.20;
+      slit.castShadow = false;
       box(head, accent, .086, .013, .028, side * .071, .027, .262).rotation.z = side * -.21;
       const lapel = box(hero.torso, lining, .103, .47, .049, side * .13, .273, .235);
       lapel.rotation.z = side * .47;

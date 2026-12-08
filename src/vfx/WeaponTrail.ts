@@ -21,7 +21,7 @@ export class WeaponTrail {
     this.geometry.setIndex(indices);
     const mesh = new Mesh(this.geometry, new ShaderMaterial({
       transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending,
-      uniforms: { edgeColor: { value: this.edgeTint.setHex(warm ? 0xff9827 : 0x32baff) } },
+      uniforms: { edgeColor: { value: this.edgeTint.setHex(warm ? 0xc9741f : 0x2f7fa8) } },
       vertexShader: `
         attribute float fade;
         varying float opacity;
@@ -38,7 +38,7 @@ export class WeaponTrail {
         void main() {
           float core = smoothstep(.40,.58,sideOfBlade) * (1.0-smoothstep(.71,.81,sideOfBlade));
           float edge = smoothstep(.02,.23,sideOfBlade) * (1.0-smoothstep(.91,1.0,sideOfBlade));
-          gl_FragColor = vec4(mix(edgeColor,vec3(1.0,.99,.94),core),opacity*edge*(.40 + core*.55));
+          gl_FragColor = vec4(mix(edgeColor*.72,vec3(.94,.95,.90),core),opacity*edge*(.30 + core*.40));
           #include <colorspace_fragment>
         }
       `,
