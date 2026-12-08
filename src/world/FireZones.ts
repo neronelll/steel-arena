@@ -1,6 +1,7 @@
 import { Vector2 } from 'three';
+import { firePositions } from './Layout';
 
-export const fires = [[-4.8, 7.8], [4.8, -8.0], [-21, -2.7], [21, 2.8]].map(([x, z]) => new Vector2(x, z));
+const fires = firePositions.map(([x, z]) => new Vector2(x, z));
 export function nearFire(position: Vector2) {
   return fires.some(f => f.distanceToSquared(position) <= 1.2 ** 2);
 }

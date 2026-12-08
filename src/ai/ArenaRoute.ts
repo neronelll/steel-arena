@@ -2,7 +2,10 @@ import { Vector2 } from 'three';
 import { HALF_X, HALF_Z, columns } from '../world/Layout';
 import { crossesBox, type Box } from '../core/Physics';
 
-const step = 2.5, width = 45, depth = 37, size = width * depth;
+const step = 2.5;
+const width = 2 * Math.floor(HALF_X / step) + 1;
+const depth = 2 * Math.floor(HALF_Z / step) + 1;
+const size = width * depth;
 const grid = Array.from({ length: size }, (_, i) =>
   new Vector2((i % width - (width - 1) / 2) * step, (Math.floor(i / width) - (depth - 1) / 2) * step));
 const obstacleMargin = .59;

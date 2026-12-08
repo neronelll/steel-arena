@@ -47,8 +47,8 @@
   background: #d8a56d;
   transition: width .18s linear;
 }
-#field-event[data-tone="blood"] { border-color: #b45d55; }
-#field-event[data-tone="blood"]::after { background: #d26b5d; }
+#field-event[data-tone="pressure"] { border-color: #b45d55; }
+#field-event[data-tone="pressure"]::after { background: #d26b5d; }
 #field-name {
   color: #f1c88f;
   font: 850 11px ui-monospace, monospace;

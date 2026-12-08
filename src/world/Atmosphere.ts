@@ -1,10 +1,10 @@
 import { Color, DirectionalLight, Fog, HemisphereLight, Mesh, MeshBasicMaterial, PlaneGeometry, PMREMGenerator, Scene, Vector2, WebGLRenderer } from 'three';
 
 export function lightArena(scene: Scene, renderer: WebGLRenderer) {
-  scene.background = new Color(0x05070b);
-  scene.fog = new Fog(0x0a0f16, 20, 58);
-  scene.add(new HemisphereLight(0x6b7f95, 0x1f1e22, .92));
-  const moon = new DirectionalLight(0xb6cde4, 2.24);
+  scene.background = new Color(0x101921);
+  scene.fog = new Fog(0x101921, 24, 62);
+  scene.add(new HemisphereLight(0x9caec0, 0x353137, 1.28));
+  const moon = new DirectionalLight(0xbacfe4, 2.10);
   moon.position.set(-11, 23, 8);
   moon.castShadow = true;
   moon.shadow.mapSize.set(1024, 1024);

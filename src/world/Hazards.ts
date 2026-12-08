@@ -5,7 +5,7 @@ import {
 import type { Battle } from '../combat/Battle';
 import type { Fighter } from '../combat/Fighter';
 import { batchStonework } from './BatchStonework';
-import { gates, ventPositions } from './Layout';
+import { swingGates, ventPositions } from './Layout';
 import { box, group, mat, part } from './Models';
 
 const dark = mat(0x171a1e, .62, .44);
@@ -74,7 +74,7 @@ export class Hazards {
         box(base, steel, 2.05, .035, .13, 0, .18, slat * .39);
       }
       const root = group(scene, x, 0, z);
-      const ring = addDecal(root, new RingGeometry(1.18, 1.46, 32), basic(0xd9772f, .12), 0, .20, 0) as Mesh<RingGeometry, MeshBasicMaterial>;
+      const ring = addDecal(root, new RingGeometry(1.24, ventRadius, 32), basic(0xd9772f, .12), 0, .20, 0) as Mesh<RingGeometry, MeshBasicMaterial>;
       ring.rotation.x = -Math.PI / 2;
       const outer = addDecal(root, new ConeGeometry(1.02, 3.6, 10, 1, true), basic(0xc4461a, .42), 0, 1.93, 0) as Mesh<ConeGeometry, MeshBasicMaterial>;
       outer.visible = false;
@@ -84,7 +84,7 @@ export class Hazards {
         phase: ventPhases[index], wasActive: false, wasWarning: false, struck: new Set() });
     });
 
-    for (const [x, z, yaw] of [gates[2], gates[3]]) {
+    for (const [index, [x, z, yaw]] of swingGates.entries()) {
       const frame = group(fixtures, x, 0, z);
       frame.rotation.y = yaw;
       for (const side of [-1, 1]) {
@@ -108,10 +108,10 @@ export class Hazards {
       glow.position.set(0, -2.12, 0);
       glow.castShadow = false;
       arm.add(glow);
-      const warning = addDecal(root, new PlaneGeometry(.44, 4.6), basic(0xd27a30, .16), 0, .035, 0) as Mesh<PlaneGeometry, MeshBasicMaterial>;
+      const warning = addDecal(root, new PlaneGeometry(1.84, 1.84), basic(0xd27a30, .16), 0, .035, 0) as Mesh<PlaneGeometry, MeshBasicMaterial>;
       warning.rotation.x = -Math.PI / 2;
       this.swings.push({ root, arm, warning, position: new Vector2(x, z),
-        phase: z > 0 ? Math.PI : 0, yaw, struck: new Set(), wasNear: false });
+        phase: index * Math.PI, yaw, struck: new Set(), wasNear: false });
     }
     batchStonework(fixtures, 15);
   }
@@ -150,7 +150,7 @@ export class Hazards {
 
       vent.ring.material.opacity = active ? .54 : warning
         ? .18 + .30 * (.5 + .5 * Math.sin(this.time * 13 + vent.phase)) : .10;
-      vent.      ring.material.color.setHex(active ? 0xe9a458 : warning ? 0xc9772f : 0x574433);
+      vent.ring.material.color.setHex(active ? 0xe9a458 : warning ? 0xc9772f : 0x574433);
       const pulse = active ? 1.22 + Math.sin(this.time * 22 + vent.phase) * .08 : 1;
       vent.ring.scale.setScalar(pulse);
       vent.outer.visible = vent.inner.visible = active;
@@ -187,7 +187,6 @@ export class Hazards {
       const worldX = swing.position.x + Math.sin(swing.yaw) * bob;
       const worldZ = swing.position.y + Math.cos(swing.yaw) * bob;
       swing.warning.material.opacity = near ? .34 : .13;
-      swing.warning.scale.x = near ? 1.18 : .74;
       swing.warning.position.z = bob;
       if (!near && swing.struck.size) swing.struck.clear();
       if (near && !swing.wasNear) battle.play('swing', swing.position);

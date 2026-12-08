@@ -1,24 +1,23 @@
-import { Color, Group, InstancedMesh, Mesh, MeshStandardMaterial, Object3D, Vector2, BoxGeometry } from 'three';
-import { barricade } from './Stonework';
+import { Color, Group, InstancedMesh, Object3D, Vector2, BoxGeometry } from 'three';
 import { GrassMotion } from './GrassMotion';
-import { box, group, mat } from './Models';
+import { box, mat } from './Models';
+import { seeded } from './SurfaceTextures';
 import { containsBox } from '../core/Physics';
 
-import { barricades as cover, grassBeds } from './Layout';
+import { grassBeds } from './Layout';
 
 export const inGrass = (position: Vector2) => grassBeds.some(b => containsBox(position, b));
 
-export function createCover(arena: Group, stone: MeshStandardMaterial) {
-  for (const w of cover) barricade(arena, w, stone);
+export function createCover(arena: Group) {
   const blades = new InstancedMesh(new BoxGeometry(1, 1, 1), mat(0xffffff), grassBeds.length * 72);
   blades.receiveShadow = true;
   arena.add(blades);
   const motion = new GrassMotion(blades);
   const blade = new Object3D();
-  const colors = [0x1a2b24, 0x20362c, 0x101e1a, 0x293a2d, 0x353d2c].map(c => new Color(c));
-  let seed = 62963, index = 0;
-  const rand = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
-  const soil = mat(0x101814), border = mat(0x1b241e);
+  const colors = [0x434134, 0x4d4838, 0x373a35, 0x6a5b43, 0x514b40].map(c => new Color(c));
+  const rand = seeded(62963);
+  let index = 0;
+  const soil = mat(0x232727), border = mat(0x302d28);
   for (const g of grassBeds) {
     box(arena, soil, g.hx * 2, .024, g.hz * 2, g.x, .013, g.z).castShadow = false;
     box(arena, border, g.hx * 2 + .14, .013, g.hz * 2 + .14, g.x, .008, g.z).castShadow = false;
@@ -37,6 +36,6 @@ export function createCover(arena: Group, stone: MeshStandardMaterial) {
       }
     }
   }
-  return { cover, motion };
+  return motion;
 }
 

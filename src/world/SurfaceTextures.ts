@@ -33,7 +33,7 @@ export function slate(x = 1, y = 1) {
   for (let row = 0; row < 6; row++) for (let col = -1; col < 6; col++) {
     const left = col * step + (row % 2) * step / 2;
     const top = row * step;
-    const n = Math.round(34 + random() * 20);
+    const n = Math.round(53 + random() * 26);
     const warmth = Math.round(random() * 9) - 3;
     const chip = 3 + random() * 8;
     const points = [[3,chip],[chip,3],[step-8,3],[step-3,9],[step-3,step-chip],
@@ -50,7 +50,7 @@ export function slate(x = 1, y = 1) {
         ctx.fillStyle = base;
         ctx.fillRect(0, 0, step, step);
         ctx.lineWidth = 3.3;
-        ctx.strokeStyle = ctx === color.ctx ? '#aeb2aa37' : '#777';
+        ctx.strokeStyle = ctx === color.ctx ? '#aeb2aa29' : '#777';
         ctx.stroke();
         const gradient = ctx.createLinearGradient(0, 0, step, step);
         gradient.addColorStop(0, '#fff0');

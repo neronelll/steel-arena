@@ -1,114 +1,100 @@
 import { Vector2 } from 'three';
-import type { Box, Circle } from '../core/Physics';
+import type { Box } from '../core/Physics';
 
 export const HALF_X = 56;
 export const HALF_Z = 46;
+
 export const districts = [
-  { title: 'Двор алых врат', at: new Vector2(0, 0) },
-  { title: 'Сад сакуры', at: new Vector2(-30, 0) },
-  { title: 'Лунный пруд', at: new Vector2(29, 0) },
-  { title: 'Северное додзё', at: new Vector2(0, -27) },
-  { title: 'Бамбуковые тропы', at: new Vector2(0, 27) },
+  { title: 'Двор печати', at: new Vector2(0, 0) },
+  { title: 'Западные каскады', at: new Vector2(-36, 5) },
+  { title: 'Восточные шлюзы', at: new Vector2(36, 5) },
+  { title: 'Северный бастион', at: new Vector2(0, -31) },
+  { title: 'Оружейный двор', at: new Vector2(0, 33) },
 ] as const;
-export const spawns = [[0, 10], [-10, 4], [10, 4], [0, -11], [-19, -10], [19, -10], [-19, 12], [19, 12],
-  [-31, 8], [31, 8], [-11, -23], [11, -23], [-10, 27], [10, 27]].map(([x, z]) => new Vector2(x, z));
-export const gates = [[0, 7.8, 0], [0, -8, Math.PI], [-22, .1, Math.PI / 2], [21, .1, -Math.PI / 2],
-  [0, -19, 0], [0, 21, 0], [-43, 13, Math.PI / 2], [43, -13, -Math.PI / 2]] as const;
-export const buildings = [
-  { x: 0, z: -35, hx: 8, hz: 4.4 }, { x: -18, z: -30, hx: 4.4, hz: 3.2 },
-  { x: 18, z: -30, hx: 4.4, hz: 3.2 }, { x: -44, z: -20, hx: 4.5, hz: 3.5 },
-  { x: 44, z: 20, hx: 4.5, hz: 3.5 }, { x: -37, z: 32, hx: 4.5, hz: 3.5 },
-  { x: 37, z: -32, hx: 4.5, hz: 3.5 }, { x: 0, z: 37, hx: 6.4, hz: 3.3 },
-] satisfies Box[];
-export const ponds: Box[] = [
-  { x: 32, z: -6, hx: 6.4, hz: 3.0 }, { x: 32, z: 6, hx: 6.4, hz: 3.0 },
-  { x: 42, z: -2, hx: 3.0, hz: 6.8 }, { x: -39, z: -23, hx: 2.45, hz: 3.7 },
-];
-export const cherryTrees = [[-25, -5], [-30, -7], [-35, -4], [-34, 4], [-28, 4], [-39, 3], [-11, -4],
-  [11, -4], [-13, 9], [13, 9], [-23, 18], [22, -18], [-10, -26], [13, -23], [47, 13]] as const;
 
-/** Corner beacon towers: tall silhouettes, solid stone feet. */
-export const towers: Box[] = [[-49, -35], [49, -35], [-49, 35], [49, 35]]
-  .map(([x, z]) => ({ x, z, hx: 1.8, hz: 1.8 }));
-/** Market row pressed against the southern wall. */
-export const stalls = [
-  { x: -23, z: 41, hx: 1.55, hz: .85, variant: 0 },
-  { x: -14, z: 41, hx: 1.55, hz: .85, variant: 1 },
-  { x: 14, z: 41, hx: 1.55, hz: .85, variant: 2 },
-  { x: 23, z: 41, hx: 1.55, hz: .85, variant: 3 },
-] satisfies (Box & { variant: number })[];
-/** Paired guardians at the north approach. */
-export const statues: Box[] = [
-  { x: -7.2, z: -20.5, hx: 1.08, hz: 1.35 },
-  { x: 7.2, z: -20.5, hx: 1.08, hz: 1.35 },
-];
-/** Broken west wall: two teeth of masonry and a breached gate. */
-export const ruins: Box[] = [
-  { x: -51.8, z: -5.25, hx: .56, hz: 2.85 },
-  { x: -51.8, z: 5.25, hx: .56, hz: 2.85 },
-];
-export const bellTower: Box = { x: 11.5, z: -36.8, hx: 1.7, hz: 1.7 };
-export const landmarkBoxes: Box[] = [...towers, ...stalls, ...statues, ...ruins, bellTower];
-/** Bamboo rails: vaultable cover that also shapes lanes in the south garden. */
-export const fences: Box[] = [
-  { x: -7.5, z: 19.5, hx: .22, hz: 2.1, vault: .62 },
-  { x: 7.5, z: 19.5, hx: .22, hz: 2.1, vault: .62 },
-  { x: -17, z: 25.5, hx: 2.0, hz: .22, vault: .62 },
-  { x: 17, z: 25.5, hx: 2.0, hz: .22, vault: .62 },
-];
-/** Stone lanterns line the central approach. */
-export const stoneLanterns: Circle[] = [
-  { x: -9.4, z: -13, radius: .34 }, { x: 9.4, z: -13, radius: .34 },
-  { x: -9.4, z: 13, radius: .34 }, { x: 9.4, z: 13, radius: .34 },
-  { x: -16, z: -7, radius: .34 }, { x: 16, z: -7, radius: .34 },
-  { x: -16, z: 7, radius: .34 }, { x: 16, z: 7, radius: .34 },
-];
-/** A dense bamboo stand in the south-west quarter. */
-export const bambooGrove: Circle[] = [
-  { x: -30, z: 20, radius: .38 }, { x: -27.5, z: 21.5, radius: .40 },
-  { x: -25, z: 20.5, radius: .36 }, { x: -22.5, z: 22, radius: .42 },
-  { x: -30, z: 24.5, radius: .37 }, { x: -27, z: 25.5, radius: .44 },
-  { x: -24.5, z: 26, radius: .39 }, { x: -21.5, z: 25.5, radius: .36 },
-];
-/** Open pavilion over the moon pond; only the four posts are solid. */
-export const pavilionPosts: Circle[] = [
-  { x: 48.2, z: -1.25, radius: .19 }, { x: 50.8, z: -1.25, radius: .19 },
-  { x: 48.2, z: 1.25, radius: .19 }, { x: 50.8, z: 1.25, radius: .19 },
-];
-/** Flame vents are flat hazards, not collision footprints. */
-export const ventPositions: [number, number][] = [[16, 0], [-16, 0], [0, 15], [0, -15]];
+export const spawns = [
+  [0, 6], [0, -11], [-11, -9], [11, -9], [-12, 12], [12, 12], [-35, 7], [35, 7],
+  [-16, -30], [16, -30], [-34, -22], [34, -22], [-33, 25], [33, 25], [-12, 31], [12, 31],
+].map(([x, z]) => new Vector2(x, z));
 
-export const columns: Circle[] = [
-  ...gates.flatMap(([x, z, angle]) => [-2.25, 2.25].map(offset => ({
-    x: x + Math.cos(angle) * offset, z: z - Math.sin(angle) * offset, radius: .32,
-  }))),
-  ...cherryTrees.map(([x, z]) => ({ x, z, radius: .35 })),
-  ...stoneLanterns, ...bambooGrove, ...pavilionPosts,
+const channelSections = [[-41, -21], [-15, 2.5], [9.5, 23], [29, 41]] as const;
+export const channelCenters = [-25, 25] as const;
+export const channelHalfWidth = 3.2;
+export const channels: Box[] = channelCenters.flatMap(x =>
+  channelSections.map(([start, end]) => ({ x, z: (start + end) / 2, hx: channelHalfWidth, hz: (end - start) / 2 })),
+);
+export const bridges: Box[] = channelCenters.flatMap(x => channelSections.slice(1).map(([start], i) => {
+  const end = channelSections[i][1];
+  return { x, z: (end + start) / 2, hx: channelHalfWidth + 1.05, hz: (start - end) / 2 };
+}));
+
+type Bastion = Box & { height: number };
+export const bastions = [
+  { x: -12, z: -35, hx: 5.2, hz: 2.4, height: 3.65 },
+  { x: 12, z: -35, hx: 5.2, hz: 2.4, height: 3.65 },
+  { x: -41, z: -11, hx: 1.8, hz: 6.4, height: 2.3 },
+  { x: -40, z: 20, hx: 4.3, hz: 1.85, height: 2.55 },
+  { x: 42, z: -16, hx: 4.2, hz: 2.2, height: 2.55 },
+  { x: 41, z: 17, hx: 1.75, hz: 5.8, height: 2.3 },
+  { x: -15, z: 35, hx: 4.2, hz: 2.1, height: 2.75 },
+  { x: 15, z: 35, hx: 4.2, hz: 2.1, height: 2.75 },
+  { x: -47, z: -35, hx: 2.1, hz: 2.1, height: 3.55 },
+  { x: 47, z: 35, hx: 2.1, hz: 2.1, height: 3.55 },
+] satisfies Bastion[];
+
+export const courtyardGates = [[0, -19], [0, 22], [-38, -27], [38, 28]] as const;
+export const courtLanterns = [[-5.7, -7.5], [5.7, -7.5], [-4, 9.5], [4, 9.5]] as const;
+export const swingGates = [[-17, 6, Math.PI / 2], [17, 6, Math.PI / 2]] as const;
+const gatePiers: Box[] = courtyardGates.flatMap(([x, z]) => [-1, 1].map(side =>
+  ({ x: x + side * 3.1, z, hx: .57, hz: .65 }),
+));
+export const columns = swingGates.flatMap(([x, z, angle]) => [-2.25, 2.25].map(offset => ({
+  x: x + Math.cos(angle) * offset, z: z - Math.sin(angle) * offset, radius: .26,
+})));
+
+type LowWall = Box & { vault: number };
+export const parapets = [
+  { x: -8.3, z: -4.5, hx: .43, hz: 2.3, vault: .64 },
+  { x: 8.3, z: 4.5, hx: .43, hz: 2.3, vault: .64 },
+  { x: 11.6, z: -13.6, hx: 2.55, hz: .43, vault: .64 },
+  { x: -11.6, z: 15.8, hx: 2.55, hz: .43, vault: .64 },
+  { x: -14, z: -22, hx: 3.35, hz: .43, vault: .70 },
+  { x: 14, z: 23, hx: 3.35, hz: .43, vault: .70 },
+  { x: -36, z: -19, hx: 2.8, hz: .43, vault: .64 },
+  { x: 34, z: 18, hx: .43, hz: 3.1, vault: .64 },
+  { x: -33, z: 15.5, hx: .43, hz: 2.65, vault: .64 },
+  { x: 34, z: -9.5, hx: 2.65, hz: .43, vault: .64 },
+  { x: -7.5, z: 29, hx: .43, hz: 2.25, vault: .64 },
+  { x: 7.5, z: -28, hx: .43, hz: 2.25, vault: .64 },
+] satisfies LowWall[];
+
+export const grassBeds: Box[] = [
+  { x: -30.8, z: -6, hx: 1.3, hz: 2.3 }, { x: 31, z: -25, hx: 1.4, hz: 2.7 },
+  { x: -30.5, z: 19, hx: 1.35, hz: 2.3 }, { x: 30.5, z: 13, hx: 1.35, hz: 2.1 },
+  { x: -18.5, z: -30, hx: 1.45, hz: 2.15 }, { x: 19, z: 32, hx: 1.2, hz: 2.25 },
 ];
-export const barricades: Box[] = [
-  ...[-1, 1].flatMap(x => [-1, 1].flatMap(z => [
-    { x: 5.9 * x, z: 4.9 * z, hx: .32, hz: 1.65, vault: .68 },
-    { x: 14.2 * x, z: 15.3 * z, hx: 2.55, hz: .36, vault: .68 },
-    { x: 18.5 * x, z: 32.6 * z, hx: .32, hz: 2.4, vault: .68 },
-    { x: 39 * x, z: 17 * z, hx: 1.9, hz: .38, vault: .68 },
-    { x: 9.2 * x, z: z * 32, hx: .37, hz: 2.5, vault: .68 },
-  ])),
-  { x: -32, z: 0, hx: 1.9, hz: .36, vault: .68 },
-  { x: 0, z: -26, hx: 2.6, hz: .31, vault: .68 },
+
+export const ventPositions = [[-12.5, -1.5], [12.5, 1.5], [-37, -2.5], [37, 12]] as const;
+export const firePositions = [[-5.7, -13.2], [5.7, 17.4], [-34.5, -14.5], [34.5, 21.7]] as const;
+
+export const cratePositions = [
+  [-10, -5], [10, 5], [-19.5, -15], [19.5, 14], [-36, -21], [35.5, -19],
+  [-45, 12], [45, -1], [-34, 30], [34, 32], [-10, 27], [10, -26],
+].map(([x, z]) => new Vector2(x, z));
+export const barrelPositions = [[-10, 9.5], [10, -7], [-32, 1], [31, 10.5], [-5, -24], [5, 25]] as const;
+
+const boundaryThickness = .76;
+export const perimeter: Box[] = [-1, 1].flatMap(side => [
+  { x: side * (HALF_X + boundaryThickness), z: 0, hx: boundaryThickness, hz: HALF_Z },
+  { x: 0, z: side * (HALF_Z + boundaryThickness), hx: HALF_X + 2 * boundaryThickness, hz: boundaryThickness },
+]);
+
+export const arenaWalls: readonly Box[] = [
+  ...channels, ...bastions, ...gatePiers, ...parapets, ...perimeter,
+  ...courtLanterns.map(([x, z]) => ({ x, z, hx: .385, hz: .385 })),
 ];
-export const grassBeds: Box[] = [-1, 1].flatMap(x => [-1, 1].flatMap(z => [
-  { x: 10.1 * x, z: 9.4 * z, hx: 1.72, hz: 2.15 },
-  { x: 23.8 * x, z: 12.5 * z, hx: 1.8, hz: 2.1 },
-  { x: 13.9 * x, z: 26.4 * z, hx: 1.45, hz: 2.35 },
-  { x: 25.3 * x, z: 29 * z, hx: 1.95, hz: 2.35 },
-  { x: 47 * x, z: 9 * z, hx: 1.8, hz: 2.1 },
-  { x: 5.4 * x, z: 29 * z, hx: 1.48, hz: 2.2 },
-]));
-export const cratePositions = [-1, 1].flatMap(x => [-1, 1].flatMap(z => [
-  new Vector2(x * 7.6, z * 4.5), new Vector2(x * 23, z * 6.6),
-  new Vector2(x * 35, z * 15), new Vector2(x * 9.6, z * 24),
-]));
-export const barrelPositions = [[-4.9, 2.85], [4.9, -2.85], [-27, -.8], [24, 5.1], [-4.7, -24], [4.7, 24]] as const;
+
 export function districtAt(position: Vector2) {
-  return districts.reduce((best, d) => position.distanceToSquared(d.at) < position.distanceToSquared(best.at) ? d : best);
+  return districts.reduce((best, district) =>
+    position.distanceToSquared(district.at) < position.distanceToSquared(best.at) ? district : best);
 }

@@ -1,9 +1,10 @@
 import { Vector3, type Camera } from 'three';
 import type { Battle } from '../combat/Battle';
 import { cssColor } from '../combat/FreeForAll';
+import type { Box } from '../core/Physics';
 import {
-  barricades, bellTower, buildings, districts, fences, HALF_X, HALF_Z, ponds, ruins, stalls,
-  towers, ventPositions,
+  bastions, bridges, channels, districts, firePositions, HALF_X, HALF_Z, parapets,
+  swingGates, ventPositions,
 } from '../world/Layout';
 
 export class ArenaMap {
@@ -11,39 +12,47 @@ export class ArenaMap {
   draw(ctx: CanvasRenderingContext2D, battle: Battle, camera: Camera, width: number, height: number) {
     const hero = battle.player;
     if (!hero) return;
-    const w = width < 510 ? 90 : 116, h = w * HALF_Z / HALF_X;
-    const x = 14, y = Math.max(108, height - h - 144);
+    const compact = width < 510;
+    const w = compact ? 90 : 116, h = w * HALF_Z / HALF_X;
+    const x = 14, y = Math.max(108, height - h - (compact ? 202 : 144));
     const sx = w / (HALF_X * 2), sz = h / (HALF_Z * 2);
     const mapX = (v: number) => x + (v + HALF_X) * sx;
     const mapY = (v: number) => y + (v + HALF_Z) * sz;
     ctx.save();
-    ctx.fillStyle = '#080a10f2';
+    const footprint = (rect: Box) => ctx.fillRect(mapX(rect.x - rect.hx), mapY(rect.z - rect.hz),
+      Math.max(1, rect.hx * 2 * sx), Math.max(1, rect.hz * 2 * sz));
+    const marker = (x: number, z: number, radius: number) => {
+      ctx.beginPath();
+      ctx.arc(mapX(x), mapY(z), radius, 0, Math.PI * 2);
+    };
+
+    ctx.fillStyle = '#151d25f2';
     ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = '#b68b65';
+    ctx.strokeStyle = '#9b856d';
     ctx.lineWidth = 1;
     ctx.strokeRect(x, y, w, h);
-    ctx.fillStyle = '#3a2a30';
-    for (const b of buildings) ctx.fillRect(mapX(b.x - b.hx), mapY(b.z - b.hz), 2 * b.hx * sx, 2 * b.hz * sz);
-    ctx.fillStyle = '#1d3a42';
-    for (const b of ponds) ctx.fillRect(mapX(b.x - b.hx), mapY(b.z - b.hz), 2 * b.hx * sx, 2 * b.hz * sz);
-    ctx.fillStyle = '#5d6066';
-    for (const b of barricades) ctx.fillRect(mapX(b.x - b.hx), mapY(b.z - b.hz), Math.max(1, 2 * b.hx * sx), Math.max(1, 2 * b.hz * sz));
-    ctx.fillStyle = '#463b38';
-    for (const b of towers) ctx.fillRect(mapX(b.x - b.hx), mapY(b.z - b.hz), 2 * b.hx * sx, 2 * b.hz * sz);
-    ctx.fillStyle = '#4d4034';
-    for (const b of stalls) ctx.fillRect(mapX(b.x - b.hx), mapY(b.z - b.hz), 2 * b.hx * sx, 2 * b.hz * sz);
-    ctx.fillStyle = '#4f4c49';
-    for (const b of [...ruins, bellTower]) ctx.fillRect(mapX(b.x - b.hx), mapY(b.z - b.hz), Math.max(1, 2 * b.hx * sx), Math.max(1, 2 * b.hz * sz));
-    ctx.strokeStyle = '#947b60';
-    ctx.lineWidth = 1;
-    for (const b of fences) ctx.strokeRect(mapX(b.x - b.hx), mapY(b.z - b.hz), Math.max(1, 2 * b.hx * sx), Math.max(1, 2 * b.hz * sz));
-    ctx.strokeStyle = '#b97956';
-    for (const [x, z] of ventPositions) {
-      ctx.beginPath(); ctx.arc(mapX(x), mapY(z), 2, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#295566';
+    channels.forEach(footprint);
+    ctx.fillStyle = '#9f8c71';
+    bridges.forEach(footprint);
+    ctx.fillStyle = '#64717b';
+    bastions.forEach(footprint);
+    ctx.fillStyle = '#93887d';
+    parapets.forEach(footprint);
+    ctx.strokeStyle = '#de9c64';
+    for (const [x, z] of [...ventPositions, ...swingGates]) {
+      marker(x, z, 2);
+      ctx.stroke();
     }
+    ctx.fillStyle = '#d17642';
+    for (const [x, z] of firePositions) {
+      marker(x, z, 1.4);
+      ctx.fill();
+    }
+    ctx.strokeStyle = '#a0927d';
     for (const { at } of districts) {
-      ctx.strokeStyle = '#8a6552';
-      ctx.beginPath(); ctx.arc(mapX(at.x), mapY(at.y), 3.8, 0, Math.PI * 2); ctx.stroke();
+      marker(at.x, at.y, 3.2);
+      ctx.stroke();
     }
     for (const f of battle.fighters) {
       if (!battle.visibleToPlayer(f) || (f !== hero && f.position.distanceToSquared(hero.position) > 24 ** 2)) continue;

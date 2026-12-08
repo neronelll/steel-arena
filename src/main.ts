@@ -29,7 +29,7 @@ function start() {
   const camera = new ArenaCamera();
   const loop = new GameLoop();
   const perf = new PerfProbe(renderer, document.querySelector<HTMLElement>('#perf') ?? undefined);
-  const { walls, grass, braziers, garden, field: battlefield } = createArena(scene);
+  const { walls, grass, field: battlefield } = createArena(scene);
   const sound = new SoundManager();
   const debuggerUI = new AIDebugger(scene);
   const impact = new ImpactFrame(document.querySelector<HTMLElement>('#impact-frame')!);
@@ -183,8 +183,6 @@ function start() {
     battle.flash(dt);
     grass.update(dt, battle.fighters);
     const focus = hero?.position ?? marker;
-    braziers.update(dt, focus);
-    garden.update(dt, focus);
     battlefield.present(dt, focus);
     followMoon(focus);
     debuggerUI.update(debuggerUI.enabled ? battle.activeBots : [], !picking);
