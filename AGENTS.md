@@ -1,0 +1,22 @@
+# STEEL ARENA
+
+Build a mobile-first 2.5D ninja arena. Every fighter is an Assassin with one of five weapon builds and a passive talent. Eight solo fighters compete for eliminations on a 112 × 92 arena.
+
+## Stack and visuals
+
+- Use strict TypeScript and ES modules with Vite. Run the dev server with `npm run dev -- --host` for local Wi-Fi access.
+- Use Three.js and `@types/three`. Keep models, animations and visual effects procedural. Use the licensed recorded foley in `src/audio`, with procedural Web Audio fallback. Use original effects, without blood or gore.
+- Keep the ninja arena, individual silhouettes and health bars readable. Use build colors for blade trim, telegraphs and effects. Preserve wind-up, active and follow-through phases. Use pools for frequent visual effects.
+
+## Controls
+
+- The left stick moves. The right stick aims and attacks on release. Tapping the right side auto-aims.
+- Dash, jump, technique and ultimate have dedicated buttons. Drag technique or ultimate to aim. Desktop uses WASD or arrows, held right mouse button to move in any direction, left mouse button to attack, Space for dash, F for jump, Q and E. Standard controllers support analog movement with the left stick.
+- A jump can clear low walls. Ground, air and weapon collisions use the same arena layout.
+- Keep the match viewport locked for touch and respect reduced motion for screen flashes.
+
+## Code
+
+- Prefer cohesive modules; the old 250-line limit is waived. `src/classes/Assassin.ts` defines the common rig and combat poses.
+- `src/combat/Roster.ts` defines the weapon build presets, `src/builds/` defines armor, abilities, passives and loadouts, `BuildMoves.ts` defines attack profiles and `FreeForAll.ts` handles solo standings.
+- `src/world/Layout.ts` shares arena geometry and district positions with collision, AI and the minimap.

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#141821">
+  <title>STEEL ARENA</title>
+</head>
+<body>
+  <main id="game" aria-label="STEEL ARENA">
+    <div id="match" hidden>
+      <header class="scoreboard" aria-label="Счёт матча">
+        <div class="score-team"><small>УСТРАНЕНИЯ</small><output id="my-kills">0 / 10</output></div>
+        <div class="score-center"><time id="clock">03:00</time><small id="district-name">ДВОР АЛЫХ ВРАТ</small></div>
+        <div class="score-team"><small id="my-place">МЕСТО 1/8</small><output id="leader-score">—</output></div>
+      </header>
+      <div id="field-event" hidden aria-live="polite">
+        <strong id="field-name"></strong>
+        <span id="field-detail"></span>
+        <output id="field-timer" aria-hidden="true"></output>
+      </div>
+      <div id="tools" aria-label="Настройки матча">
+        <button id="sound" type="button" aria-label="Звук" aria-pressed="true">Звук: вкл</button>
+        <button id="debug" type="button" aria-pressed="false">Дебаг ИИ</button>
+        <button id="auto" type="button" title="ИИ управляет игроком" aria-pressed="false">Авто-бой</button>
+      </div>
+      <output id="perf" aria-label="Производительность" hidden></output>
+      <button id="change" type="button"><strong id="build-name">Тень</strong><span>Сменить билд</span></button>
+      <div class="help">WASD / ПКМ · Движение &nbsp; ЛКМ · Удар &nbsp; Space · Рывок &nbsp; F · Прыжок &nbsp; E · Ульта<span id="skill-key" hidden> &nbsp; Q · Приём</span></div>
+      <canvas id="controls" aria-label="Управление"></canvas>
+      <button class="action" id="jump" type="button" aria-label="Прыжок (F)"><b aria-hidden="true">⌃</b><span>ПРЫЖОК</span></button>
+      <button class="action" id="dash" type="button" aria-label="Рывок"><b aria-hidden="true">»</b><span>РЫВОК</span></button>
+      <button class="action" id="ultimate" type="button" aria-label="Ульта" aria-disabled="true"><b id="charge">0%</b><span>УЛЬТА</span></button>
+      <button class="action" id="skill" type="button" aria-label="Приём (Q)" aria-disabled="true" hidden>
+        <b id="skill-value">◇</b><span id="skill-label">КУНАИ</span>
+      </button>
+      <div id="shadow-title" aria-hidden="true">ШКВАЛ ИЗ ТЕНИ</div>
+      <div id="respawn" hidden></div>
+    </div>
+    <section id="selection" aria-labelledby="selection-title">
+      <div class="selection-inner">
+        <p class="brand">STEEL <span>ARENA</span></p>
+        <h1 id="selection-title">Билды Ассасина</h1>
+        <p id="selection-note">Каждый за себя · 8 бойцов · До 10 устранений</p>
+        <div id="roster" aria-label="Билды Ассасина"></div>
+        <div class="build-settings">
+          <label>Броня <select id="armor" aria-describedby="armor-note"></select></label>
+          <label>Талант <select id="talent" aria-describedby="talent-note"></select></label>
+          <label id="difficulty-label">Сложность ИИ
+            <select id="difficulty"><option value="easy">Спокойная</option><option value="normal" selected>Обычная</option><option value="hard">Агрессивная</option></select>
+          </label>
+        </div>
+        <p id="talent-note" aria-live="polite"></p>
+        <p id="armor-note" aria-live="polite"></p>
+        <p id="ability-note" aria-live="polite"></p>
+        <p id="budget" aria-live="polite"></p>
+        <button id="deploy" type="button">В бой</button>
+        <button id="resume" class="secondary" type="button" hidden>Вернуться в матч</button>
+      </div>
+    </section>
+    <section id="result" aria-labelledby="result-title" hidden>
+      <div class="result-inner">
+        <p class="brand">STEEL <span>ARENA</span></p>
+        <h2 id="result-title"></h2>
+        <p id="result-score"></p>
+        <dl class="result-stats">
+          <div><dt>Устранения</dt><dd id="result-kills">0</dd></div>
+          <div><dt>Помощь</dt><dd id="result-assists">0</dd></div>
+          <div><dt>Урон бойцам</dt><dd id="result-damage">0</dd></div>
+          <div><dt>Очки</dt><dd id="result-points">0</dd></div>
+        </dl>
+        <button id="replay" type="button">Играть снова</button>
+        <button id="result-change" class="secondary" type="button">Выбрать билд</button>
+      </div>
+    </section>
+    <div id="impact-frame" aria-hidden="true"></div>
+    <div id="error" role="alert" hidden></div>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
