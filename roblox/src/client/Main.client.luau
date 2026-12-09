@@ -223,3 +223,14 @@ remotes.Shop:FireServer({ action = "profile" })
 
 -- Show the selection screen while the server waits for a loadout.
 LoadoutUI.show()
+
+-- First screen of the session: show the controls once.
+local helpShown = false
+local function showFirstHelp()
+	if helpShown then
+		return
+	end
+	helpShown = true
+	HelpUI.show()
+end
+task.delay(0.6, showFirstHelp)

@@ -16,7 +16,7 @@ local gui: ScreenGui
 local profile = nil
 local tab = "trail"
 local grid: ScrollingFrame
-local coinLabel, levelLabel
+local coinLabel, levelLabel, statsLabel
 local tabButtons = {}
 local open = false
 
@@ -143,6 +143,17 @@ local function refreshHeader()
 	end
 	coinLabel.Text = string.format("◈ %d", profile.coins or 0)
 	levelLabel.Text = string.format("УР. %d · %s", profile.level or 1, profile.title or "Новичок")
+	if statsLabel then
+		local stats = profile.stats or {}
+		statsLabel.Text = string.format(
+			"Матчи %d · Устранения %d · Смерти %d · Победы %d · Лучшая серия %d",
+			stats.matches or 0,
+			stats.kills or 0,
+			stats.deaths or 0,
+			stats.wins or 0,
+			stats.bestStreak or 0
+		)
+	end
 end
 
 local function refreshTabs()
@@ -300,7 +311,8 @@ function ShopUI.init(remoteFolder)
 	}, grid)
 	make("UIPadding", { PaddingBottom = UDim.new(0, 8) }, grid)
 
-	label(panel, "Монеты дают за устранения и победы. Косметика видна в бою.", UDim2.new(1, -32, 0, 16), UDim2.new(0, 16, 1, -44), 9, Color3.fromRGB(140, 140, 136), Enum.TextXAlignment.Left)
+	label(panel, "Монеты дают за устранения, помощь и победы. Косметика видна в бою.", UDim2.new(1, -32, 0, 16), UDim2.new(0, 16, 1, -44), 9, Color3.fromRGB(140, 140, 136), Enum.TextXAlignment.Left)
+	statsLabel = label(panel, "", UDim2.new(1, -32, 0, 16), UDim2.new(0, 16, 1, -26), 9, Color3.fromRGB(184, 178, 164), Enum.TextXAlignment.Left)
 
 	refreshTabs()
 	rebuild()
