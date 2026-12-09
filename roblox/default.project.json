@@ -1,0 +1,73 @@
+{
+  "name": "SteelArena",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Shared": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Server": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "Client": {
+          "$path": "src/client"
+        }
+      }
+    },
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": {
+        "FilteringEnabled": true,
+        "StreamingEnabled": false
+      },
+      "Fighters": {
+        "$className": "Folder"
+      },
+      "Props": {
+        "$className": "Folder"
+      },
+      "FX": {
+        "$className": "Folder"
+      },
+      "Arena": {
+        "$className": "Folder"
+      }
+    },
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "Ambient": [0.086, 0.094, 0.121],
+        "OutdoorAmbient": [0.102, 0.11, 0.145],
+        "Brightness": 1.1,
+        "ClockTime": 0,
+        "GlobalShadows": true,
+        "EnvironmentDiffuseScale": 0.25,
+        "EnvironmentSpecularScale": 0.35,
+        "ExposureCompensation": 0.1
+      }
+    },
+    "Players": {
+      "$className": "Players",
+      "$properties": {
+        "CharacterAutoLoads": false,
+        "RespawnTime": 4
+      }
+    },
+    "SoundService": {
+      "$className": "SoundService",
+      "$properties": {
+        "DistanceFactor": 3.33,
+        "RolloffScale": 1.1
+      }
+    }
+  }
+}

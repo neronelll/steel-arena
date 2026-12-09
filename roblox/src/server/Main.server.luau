@@ -1,0 +1,138 @@
+--!nonstrict
+-- STEEL ARENA / Roblox. Server bootstrap.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+
+local Arena = require(script.Parent.Arena)
+local Characters = require(script.Parent.Characters)
+local Combat = require(script.Parent.Combat)
+local Bots = require(script.Parent.Bots)
+local Match = require(script.Parent.Match)
+local Progress = require(script.Parent.Progress)
+local Powerups = require(script.Parent.Powerups)
+local Storm = require(script.Parent.Storm)
+
+Players.CharacterAutoLoads = false
+
+-- Remotes.
+local remoteFolder = Instance.new("Folder")
+remoteFolder.Name = "SteelArenaRemotes"
+remoteFolder.Parent = ReplicatedStorage
+
+local function remote(name: string): RemoteEvent
+	local event = Instance.new("RemoteEvent")
+	event.Name = name
+	event.Parent = remoteFolder
+	return event
+end
+
+local remotes = {
+	Action = remote("Action"),
+	Loadout = remote("Loadout"),
+	Effect = remote("Effect"),
+	MatchEvent = remote("MatchEvent"),
+	Profile = remote("Profile"),
+	Shop = remote("Shop"),
+}
+
+-- Shared match state.
+local state = Instance.new("Folder")
+state.Name = "SteelArenaState"
+state:SetAttribute("Active", true)
+state:SetAttribute("TimeLeft", Config.Match.TimeLimit)
+state:SetAttribute("KillLimit", Config.Match.KillLimit)
+state:SetAttribute("LeaderName", "—")
+state:SetAttribute("LeaderKills", 0)
+state:SetAttribute("Difficulty", "normal")
+state:SetAttribute("StormActive", false)
+state:SetAttribute("StormRadius", Config.Storm.StartRadius)
+state:SetAttribute("Elapsed", 0)
+state:SetAttribute("Round", 1)
+state.Parent = ReplicatedStorage
+
+-- Arena and hazards.
+local arenaData = Arena.build()
+Characters.setSpawns(arenaData.spawns)
+Arena.setVentData(arenaData.ventData)
+
+Combat.init(remotes.Effect)
+Bots.init()
+Progress.init(remotes.Profile)
+Storm.init(remotes.Effect, state)
+Powerups.init(remotes.Effect)
+
+Arena.startHazards(function(pos, radius, damage)
+	Combat.areaDamage(nil, pos, radius, damage, 0, 8, "environment")
+	remotes.Effect:FireAllClients("vent", { pos = pos })
+end)
+
+Match.init(remoteFolder, state, "normal")
+
+local allowed = {
+	attack = true,
+	heavy = true,
+	execute = true,
+	tech = true,
+	ultimate = true,
+	ult = true,
+	dash = true,
+	jump = true,
+}
+
+remotes.Action.OnServerEvent:Connect(function(player: Player, action)
+	if typeof(action) ~= "string" or not allowed[action] then
+		return
+	end
+	local character = player.Character
+	local st = Characters.get(character)
+	if not st or st.player ~= player or not st.alive then
+		return
+	end
+	Combat.act(st, action)
+end)
+
+remotes.Loadout.OnServerEvent:Connect(function(player: Player, data)
+	Match.applyLoadout(player, data)
+end)
+
+remotes.Shop.OnServerEvent:Connect(function(player: Player, data)
+	if typeof(data) ~= "table" or typeof(data.action) ~= "string" then
+		return
+	end
+	if data.action == "profile" then
+		Progress.push(player)
+		return
+	end
+	local ok, message
+	if data.action == "buy" and typeof(data.id) == "string" then
+		ok, message = Progress.buy(player, data.id)
+	elseif data.action == "equip" and typeof(data.id) == "string" and typeof(data.slot) == "string" then
+		ok, message = Progress.equip(player, data.slot, data.id)
+	else
+		ok, message = false, "Неверный запрос"
+	end
+	remotes.MatchEvent:FireClient(player, "notice", { text = message })
+	if ok then
+		remotes.MatchEvent:FireClient(player, "shopUpdated", {})
+	end
+end)
+
+local function addPlayer(player: Player)
+	Progress.load(player)
+	Match.addPlayer(player)
+end
+
+Players.PlayerAdded:Connect(addPlayer)
+Players.PlayerRemoving:Connect(function(player)
+	Match.removePlayer(player)
+	Progress.unload(player)
+end)
+for _, player in Players:GetPlayers() do
+	task.spawn(addPlayer, player)
+end
+
+print("[STEEL ARENA] Arena ready. Bots:", Config.Match.BotCount, "Kill limit:", Config.Match.KillLimit, "Version:", Config.Version)

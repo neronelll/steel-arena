@@ -1,0 +1,188 @@
+--!nonstrict
+-- STEEL ARENA / Roblox. Client bootstrap.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local Lighting = game:GetService("Lighting")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local remotes = ReplicatedStorage:WaitForChild("SteelArenaRemotes")
+local state = ReplicatedStorage:WaitForChild("SteelArenaState")
+Workspace:WaitForChild("Fighters")
+
+local Hud = require(script.Parent.Hud)
+local LoadoutUI = require(script.Parent.LoadoutUI)
+local CameraRig = require(script.Parent.CameraRig)
+local Effects = require(script.Parent.Effects)
+local Animator = require(script.Parent.Animator)
+local Input = require(script.Parent.Input)
+local KillFeed = require(script.Parent.KillFeed)
+local Scoreboard = require(script.Parent.Scoreboard)
+local ShopUI = require(script.Parent.ShopUI)
+local SoundKit = require(script.Parent.SoundKit)
+
+CameraRig.init()
+Hud.init(player, state, remotes)
+LoadoutUI.init(remotes)
+ShopUI.init(remotes)
+KillFeed.init()
+Scoreboard.init()
+SoundKit.init()
+Input.init(remotes)
+
+-- Touch devices use the HUD jump button instead of the default one.
+if UserInputService.TouchEnabled then
+	task.spawn(function()
+		local touchGui = playerGui:WaitForChild("TouchGui", 6)
+		if touchGui then
+			local jump = touchGui:FindFirstChild("JumpButton", true)
+			if jump and jump:IsA("GuiButton") then
+				jump.Visible = false
+			end
+		end
+	end)
+end
+Animator.start()
+Effects.start()
+
+Effects.init(remotes.Effect, {
+	shake = CameraRig.shake,
+	flash = Hud.flashHit,
+	storm = SoundKit.setStorm,
+})
+
+Hud.onOpenSelect = function()
+	LoadoutUI.show()
+end
+Hud.onToggleScoreboard = function()
+	Scoreboard.toggle()
+end
+LoadoutUI.onOpenShop = function()
+	ShopUI.show()
+end
+
+local function applyMutator(mutator)
+	if typeof(mutator) ~= "table" then
+		return
+	end
+	local color = Lighting:FindFirstChild("SteelColor")
+	if color and color:IsA("ColorCorrectionEffect") then
+		color.TintColor = mutator.tint or Color3.fromRGB(214, 222, 244)
+	end
+	local fog = math.clamp(tonumber(mutator.fog) or 1, 0.5, 4)
+	Lighting.FogEnd = 340 / fog
+	Lighting.FogStart = 120 / fog
+end
+
+local function bindCharacter(attempt: number?)
+	local character = player.Character
+	if not character or not character.Parent then
+		if (attempt or 0) < 8 then
+			task.delay(0.2, function()
+				bindCharacter((attempt or 0) + 1)
+			end)
+		end
+		return
+	end
+	Hud.bindCharacter(character)
+	CameraRig.follow(character)
+	Effects.setLocalCharacter(character)
+	LoadoutUI.hide()
+
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.Died:Connect(function()
+			task.delay(1.0, function()
+				local killerName = player:GetAttribute("LastKiller")
+				local fighters = Workspace:FindFirstChild("Fighters")
+				if fighters and killerName then
+					for _, model in fighters:GetChildren() do
+						if model:IsA("Model") and model:GetAttribute("DisplayName") == killerName then
+							CameraRig.setSpectate(model)
+							return
+						end
+					end
+				end
+				CameraRig.clearSpectate()
+			end)
+		end)
+	end
+end
+
+player.CharacterAdded:Connect(function()
+	CameraRig.clearSpectate()
+	task.wait(0.15)
+	bindCharacter()
+end)
+if player.Character then
+	bindCharacter()
+end
+
+-- Profile: level, coins, cosmetics and level-up notice.
+local function applyProfile(data)
+	if typeof(data) ~= "table" then
+		return
+	end
+	ShopUI.setProfile(data)
+	Effects.setProfile(data)
+	LoadoutUI.setProfile(data)
+end
+
+remotes.Profile.OnClientEvent:Connect(function(kind, data)
+	if typeof(kind) == "table" then
+		applyProfile(kind)
+		return
+	end
+	if kind == "levelUp" and typeof(data) == "table" then
+		Hud.notice(string.format("НОВЫЙ УРОВЕНЬ %d · %s", data.level or 1, data.title or ""))
+		SoundKit.click()
+	end
+end)
+
+remotes.MatchEvent.OnClientEvent:Connect(function(kind, data)
+	if kind == "select" then
+		if data and data.difficulty then
+			LoadoutUI.setDifficulty(data.difficulty)
+		end
+		LoadoutUI.show()
+	elseif kind == "spawned" then
+		task.defer(function()
+			task.wait(0.1)
+			bindCharacter()
+		end)
+	elseif kind == "roundStart" then
+		Hud.hideResult()
+		applyMutator(data and data.mutator)
+		SoundKit.setStorm(false)
+		if data and data.mutator and data.mutator.note then
+			Hud.notice(string.format("%s · %s", data.mutator.name, data.mutator.note))
+		end
+	elseif kind == "roundEnd" then
+		Hud.showResult(data or {})
+		SoundKit.setStorm(false)
+	elseif kind == "notice" then
+		Hud.notice((data and data.text) or "")
+	elseif kind == "kill" then
+		KillFeed.add(data)
+	elseif kind == "streak" then
+		KillFeed.streak(data)
+	elseif kind == "reward" then
+		Hud.setReward(data)
+	elseif kind == "suddenDeath" then
+		Hud.notice((data and data.note) or "Арена сжимается")
+		if data and (data.seconds or 0) <= 0 then
+			SoundKit.setStorm(true)
+		end
+	elseif kind == "shopUpdated" then
+		ShopUI.setProfile(nil)
+	end
+end)
+
+-- Ask for the saved profile in case the first push happened before this script.
+remotes.Shop:FireServer({ action = "profile" })
+
+-- Show the selection screen while the server waits for a loadout.
+LoadoutUI.show()
