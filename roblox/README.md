@@ -4,8 +4,8 @@ A complete Roblox (Rojo + Luau) port of STEEL ARENA: an eight-fighter solo
 ninja arena with five weapon builds, procedural VFX, a shrinking storm zone,
 field pickups, round mutators, persistent progression and a cosmetic shop.
 
-The project is in this folder only. The web build stays in `src/` at the
-repository root and is not touched by this port.
+The project is in this folder only. The repository now holds the Roblox
+version; the old web build is kept in the git tag `web-version-backup`.
 
 ## Open the game
 
@@ -44,11 +44,21 @@ Then open `SteelArena.rbxlx` in Studio.
   outside take damage every tick. The HUD shows radius and damage.
 - **Field pickups** — health, stamina, ultimate charge, haste and shields spawn
   on six pads. Bots pick them up too.
+- **Center shrine** — stand in the sigil for three seconds to gain 35 ultimate
+  charge and 30 health. The sigil dims for 25 seconds after each use, so the
+  middle of the arena is a real objective.
+- **Streak rewards** — 3 kills give a barrier, 5 kills give healing and haste,
+  7 kills refill part of the ultimate, and every 10th kill is a full heal with a
+  bigger barrier. A bounty also pays 25 ultimate charge to the fighter who
+  removes the current leader.
+- **Assists** — fighters who damaged a victim shortly before the kill get XP and
+  10 ultimate charge. The result screen names the MVP by score.
 - **Round mutators** — quiet night, blood moon, dead fog, arena fire and hunt.
   Each round changes damage, bot aggression, fog or flame vent rate.
 - **Bots** — seven fighters with pathfinding, spacing, strafing, dodges, parries,
   heavy attacks, executions, target focus, pickup hunting and retreat rules.
-  Difficulty changes reaction time, dodge chance and technique use.
+  Difficulty changes reaction time, dodge chance and technique use. Bots now
+  run out of the storm and punish a perfect dodge with a heavy counter.
 - **Progression** — XP, levels and rank titles saved in DataStore. Each match
   gives XP and coins from kills, place and victory. If DataStore is off (Studio
   without API access), progress stays for the session.
@@ -63,8 +73,13 @@ Then open `SteelArena.rbxlx` in Studio.
   radar, target bracket, kill feed, streak banners, full scoreboard, death
   screen with killer name, respawn countdown, spectate camera and result screen
   with XP and coin reward.
+- **Preferences** — sound level, camera shake, floating damage numbers and the
+  radar can be changed in the settings panel (`P`). Values are saved in the
+  profile.
+- **Help panel** — the full control list and round rules, opened with `H` or the
+  ПОМОЩЬ button.
 - **Touch and gamepad** — on-screen action buttons, console face buttons, Tab
-  scoreboard on desktop, B shop, V spectate cycle.
+  scoreboard on desktop, B shop, P settings, H help, V / C spectate cycle.
 
 ## Controls
 
@@ -80,16 +95,19 @@ Then open `SteelArena.rbxlx` in Studio.
 | Jump | F | A | ПРЫЖОК |
 | Scoreboard | Tab | — | ТАБЛО |
 | Cosmetic shop | B | — | МАГАЗИН (лобби) |
-| Spectate next | V | — | — |
+| Spectate next / previous | V / C | — | — |
+| Settings | P | — | НАСТР |
+| Help | H | — | ПОМОЩЬ |
 
 ## Code map
 
 ```
-src/shared/       Config, Builds, TargetUtil, Ranks, Cosmetics
+src/shared/       Config, Builds, TargetUtil, Ranks, Cosmetics, Settings
 src/server/       Main, Arena, CharacterFactory, Characters, Combat,
-                  Bots, Match, Powerups, Storm, Progress
+                  Bots, Match, Powerups, Storm, Streaks, Shrine, Progress
 src/client/       Main, CameraRig, Animator, Effects, Hud, LoadoutUI,
-                  Input, KillFeed, Scoreboard, ShopUI, SoundKit
+                  Input, KillFeed, Scoreboard, ShopUI, SettingsUI, HelpUI,
+                  SoundKit
 ```
 
 - `Config.luau` — arena size, spawns, hazards, storm, pickups, mutators and tuning.
@@ -104,6 +122,10 @@ src/client/       Main, CameraRig, Animator, Effects, Hud, LoadoutUI,
 - `Match.luau` — rounds, mutators, storm, rewards, kill feed and standings.
 - `Powerups.luau` — field pickup pads and effects.
 - `Storm.luau` — shrinking zone, wall ring and damage.
+- `Streaks.luau` — kill streak rewards (barrier, heal, ultimate, full heal).
+- `Shrine.luau` — center sigil objective and its recharge timer.
+- `Settings.luau` — preferences, limits and the player attributes that read them.
+- `SettingsUI.luau` / `HelpUI.luau` — preferences and controls panels.
 - `Progress.luau` — DataStore profiles, leaderstats, purchases and equips.
 - `Effects.luau` / `Animator.luau` — client VFX and procedural animation.
 - `KillFeed.luau` / `Scoreboard.luau` / `ShopUI.luau` — match and shop UI.

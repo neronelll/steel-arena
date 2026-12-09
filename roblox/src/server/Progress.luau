@@ -10,6 +10,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Ranks = require(Shared.Ranks)
 local Cosmetics = require(Shared.Cosmetics)
+local Settings = require(Shared.Settings)
 
 local Progress = {}
 
@@ -27,6 +28,7 @@ local function defaultProfile()
 		trail = "trail-ink",
 		kill = "kill-ink",
 		pose = "pose-bow",
+		settings = Settings.normalized(nil),
 		stats = {
 			kills = 0,
 			deaths = 0,
@@ -54,6 +56,7 @@ local function normalized(raw)
 	if typeof(raw) ~= "table" then
 		return profile
 	end
+	profile.settings = Settings.normalized(raw.settings)
 	profile.xp = math.max(0, math.floor(tonumber(raw.xp) or 0))
 	profile.coins = math.max(0, math.floor(tonumber(raw.coins) or 0))
 	if typeof(raw.stats) == "table" then
@@ -107,6 +110,7 @@ local function derived(profile)
 		trail = profile.trail,
 		kill = profile.kill,
 		pose = profile.pose,
+		settings = profile.settings,
 		stats = profile.stats,
 	}
 end
@@ -263,6 +267,15 @@ function Progress.equip(player: Player, slot: string, itemId: string)
 	Progress.push(player)
 	Progress.save(player)
 	return true, "Надето: " .. item.name
+end
+
+-- Saves the preference panel values. Client sends the whole table.
+function Progress.setSettings(player: Player, values)
+	local profile = Progress.ensure(player)
+	profile.settings = Settings.normalized(values)
+	Progress.push(player)
+	Progress.save(player)
+	return true, "Настройки сохранены"
 end
 
 function Progress.init(remote: RemoteEvent)

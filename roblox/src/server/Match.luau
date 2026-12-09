@@ -14,7 +14,9 @@ local Bots = require(script.Parent.Bots)
 local Progress = require(script.Parent.Progress)
 local Powerups = require(script.Parent.Powerups)
 local Storm = require(script.Parent.Storm)
+local Streaks = require(script.Parent.Streaks)
 local Arena = script.Parent:FindFirstChild("Arena") and require(script.Parent.Arena) or nil
+local Shrine = script.Parent:FindFirstChild("Shrine") and require(script.Parent.Shrine) or nil
 
 local Match = {}
 
@@ -179,7 +181,24 @@ local function awardPlayers(results)
 end
 
 function Match.handleKill(killerSt, victimSt)
+	local victimWasLeader = leaderKills > 0 and victimSt.name == leaderName
 	updateLeader()
+	-- Assist payout. Helpers get ult charge and a little XP.
+	if victimSt.assistants then
+		for _, helper in victimSt.assistants do
+			if helper.alive then
+				helper.ult = math.min(Config.Combat.UltMax, helper.ult + Config.Assist.Ult)
+				Characters.sync(helper)
+				if helper.player then
+					Progress.award(helper.player, Config.Progression.XpAssist, 0, nil)
+					remotes.MatchEvent:FireClient(helper.player, "notice", {
+						text = string.format("ПОМОЩЬ · +%d ОПЫТА · +%d УЛЬТЫ", Config.Progression.XpAssist, Config.Assist.Ult),
+					})
+				end
+			end
+		end
+		victimSt.assistants = nil
+	end
 	if killerSt and killerSt ~= victimSt then
 		local streak = killerSt.streak or 0
 		broadcast("kill", {
@@ -193,6 +212,16 @@ function Match.handleKill(killerSt, victimSt)
 		})
 		if streak > 0 and streak % Config.Combat.StreakStep == 0 and streak >= Config.Combat.StreakStep then
 			broadcast("streak", { name = killerSt.name, streak = streak, color = killerSt.stats.build.color })
+		end
+		local reward = Streaks.onKill(killerSt)
+		if reward then
+			broadcast("notice", { text = killerSt.name .. " · " .. reward })
+		end
+		-- Bounty: the fighter who removes the current leader gets ult charge back.
+		if victimWasLeader then
+			killerSt.ult = math.min(Config.Combat.UltMax, killerSt.ult + Config.Bounty.Ult)
+			Characters.sync(killerSt)
+			broadcast("notice", { text = string.format("%s СНЯЛ ЛИДЕРА · +%d УЛЬТЫ", killerSt.name, Config.Bounty.Ult) })
 		end
 	else
 		broadcast("kill", {
@@ -237,6 +266,9 @@ function Match.endRound(winnerName: string?)
 	Bots.setActive(false)
 	Powerups.setActive(false)
 	Storm.stop()
+	if Shrine then
+		Shrine.setActive(false)
+	end
 	local results = standings()
 	local winner = winnerName or (results[1] and results[1].name) or "—"
 	remaining = 0
@@ -245,6 +277,7 @@ function Match.endRound(winnerName: string?)
 	broadcast("roundEnd", {
 		winner = winner,
 		results = results,
+		mvp = results[1],
 		mutator = mutator.name,
 		next = Config.Match.RoundEndDelay,
 	})
@@ -299,6 +332,10 @@ function Match.resetRound()
 	Bots.setActive(true)
 	Powerups.reset()
 	Powerups.setActive(true)
+	if Shrine then
+		Shrine.setActive(true)
+		Shrine.reset()
+	end
 	Storm.startRound()
 	leaderName, leaderKills = "—", 0
 	spawnBotSet()
@@ -407,6 +444,7 @@ function Match.init(remoteFolder, stateFolder: Folder, startDifficulty: string)
 	Combat.onKill = function(killerSt, victimSt)
 		Match.handleKill(killerSt, victimSt)
 	end
+	Streaks.init(remoteFolder.Effect)
 	Characters.onDeath = function(st)
 		if st and st.alive then
 			local killer = st.lastHitter

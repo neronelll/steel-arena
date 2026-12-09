@@ -11,6 +11,7 @@ local Config = require(Shared.Config)
 local TargetUtil = require(Shared.TargetUtil)
 local Characters = require(script.Parent.Characters)
 local Combat = require(script.Parent.Combat)
+local Storm = require(script.Parent.Storm)
 
 local Bots = {}
 local active = true
@@ -252,6 +253,22 @@ local function think(st)
 	local targetRoot = target and TargetUtil.root(target)
 	local pickup = nearestPowerup(st)
 
+	-- The storm kills. Run to the temple before looking for a fight.
+	if Storm.isActive() then
+		local radius = Storm.currentRadius()
+		local fromCenter = Config.flat(root.Position).Magnitude
+		if fromCenter > radius - 7 then
+			local inward = Vector3.new(-root.Position.X, 0, -root.Position.Z)
+			if inward.Magnitude < 0.5 then
+				inward = Vector3.new(1, 0, 0)
+			end
+			local goal = root.Position + inward.Unit * 14
+			moveAlong(st, Vector3.new(goal.X, root.Position.Y, goal.Z))
+			ai.nextThink = now() + 0.2
+			return
+		end
+	end
+
 	if not target or not targetRoot then
 		if pickup then
 			moveAlong(st, pickup)
@@ -315,6 +332,9 @@ local function think(st)
 
 	if dist <= Config.Execute.Reach and (lowTarget or downed) and math.random() < 0.9 then
 		Combat.act(st, "execute")
+	elseif now() < (st.counterUntil or 0) and dist <= build.attack.reach * 1.25 then
+		-- Perfect dodge opened a counter window. Punish it.
+		Combat.act(st, "heavy")
 	elseif dist <= build.attack.reach * 1.1 and now() >= st.attackReadyAt then
 		local roll = math.random()
 		if roll < 0.22 then

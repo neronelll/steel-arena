@@ -1,0 +1,163 @@
+--!nonstrict
+-- Center shrine. Stand inside the sigil to charge the ultimate and heal.
+-- The sigil turns dim while it recharges.
+
+local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Characters = require(script.Parent.Characters)
+
+local Shrine = {}
+
+local effectRemote: RemoteEvent
+local matchRemote: RemoteEvent
+local folder: Folder
+local beam: Part
+local disc: Part
+local readyAt = 0
+local active = true
+local holdTime = {}
+local center = Config.flat(Config.ShrinePosition)
+
+local function shade(on: boolean)
+	if not beam or not beam.Parent then
+		return
+	end
+	TweenService:Create(beam, TweenInfo.new(0.35), { Transparency = on and 0.72 or 0.96 }):Play()
+	TweenService:Create(disc, TweenInfo.new(0.35), { Transparency = on and 0.3 or 0.75 }):Play()
+end
+
+function Shrine.build()
+	local existing = Workspace:FindFirstChild("Shrine")
+	if existing then
+		existing:Destroy()
+	end
+	folder = Instance.new("Folder")
+	folder.Name = "Shrine"
+	folder.Parent = Workspace
+
+	disc = Instance.new("Part")
+	disc.Name = "ShrineSigil"
+	disc.Shape = Enum.PartType.Cylinder
+	disc.Anchored = true
+	disc.CanCollide = false
+	disc.CanQuery = false
+	disc.CastShadow = false
+	disc.Material = Enum.Material.Neon
+	disc.Color = Config.Colors.Gold
+	disc.Transparency = 0.35
+	disc.Size = Vector3.new(0.2, Config.Shrine.Radius * 2, Config.Shrine.Radius * 2)
+	disc.CFrame = CFrame.new(0, 0.45, 0) * CFrame.Angles(0, 0, math.rad(90))
+	disc.Parent = folder
+
+	beam = Instance.new("Part")
+	beam.Name = "ShrineBeam"
+	beam.Anchored = true
+	beam.CanCollide = false
+	beam.CanQuery = false
+	beam.CastShadow = false
+	beam.Material = Enum.Material.Neon
+	beam.Color = Config.Colors.Moon
+	beam.Transparency = 0.72
+	beam.Size = Vector3.new(Config.Shrine.Radius * 1.2, 26, Config.Shrine.Radius * 1.2)
+	beam.CFrame = CFrame.new(0, 13, 0)
+	beam.Parent = folder
+end
+
+function Shrine.setActive(value: boolean)
+	active = value
+	if not value then
+		holdTime = {}
+	end
+end
+
+function Shrine.reset()
+	readyAt = 0
+	holdTime = {}
+	if active then
+		shade(true)
+	end
+end
+
+local function grant(st)
+	local root = st.model and st.model:FindFirstChild("HumanoidRootPart")
+	local position = root and root.Position or Vector3.new(0, 2, 0)
+	st.ult = math.min(Config.Combat.UltMax, st.ult + Config.Shrine.Ult)
+	local humanoid = st.model and st.model:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + Config.Shrine.Heal)
+	end
+	Characters.sync(st)
+	if effectRemote then
+		effectRemote:FireAllClients("powerup", { pos = position, kind = "ult", color = Config.Colors.Gold })
+		effectRemote:FireAllClients("ring", { pos = position, radius = Config.Shrine.Radius, color = Config.Colors.Gold })
+	end
+	if matchRemote then
+		matchRemote:FireAllClients("notice", {
+			text = string.format("СВЯТИЛИЩЕ · %s ПОЛУЧИЛ ЗАРЯД", st.name),
+		})
+	end
+end
+
+function Shrine.update(dt: number)
+	if not active then
+		return
+	end
+	local t = Characters.now()
+	if t < readyAt then
+		return
+	end
+	for st in pairs(holdTime) do
+		if not st.alive then
+			holdTime[st] = nil
+		end
+	end
+	local granted = false
+	for model, st in Characters.all() do
+		if st.alive and model.Parent then
+			local root = model:FindFirstChild("HumanoidRootPart")
+			if root then
+				local flat = Config.flat(root.Position)
+				local inside = (flat - center).Magnitude <= Config.Shrine.Radius
+				if inside then
+					holdTime[st] = (holdTime[st] or 0) + math.min(dt, 0.25)
+					if holdTime[st] >= Config.Shrine.HoldTime and not granted then
+						granted = true
+						grant(st)
+					end
+				else
+					holdTime[st] = nil
+				end
+			end
+		end
+	end
+	if granted then
+		readyAt = t + Config.Shrine.Cooldown
+		holdTime = {}
+		shade(false)
+		if matchRemote then
+			matchRemote:FireAllClients("notice", {
+				text = string.format("СВЯТИЛИЩЕ ВОССТАНОВИТСЯ ЧЕРЕЗ %d С", Config.Shrine.Cooldown),
+			})
+		end
+	end
+end
+
+function Shrine.init(remote: RemoteEvent, events: RemoteEvent)
+	effectRemote = remote
+	matchRemote = events
+	Shrine.build()
+	shade(true)
+	RunService.Heartbeat:Connect(function(dt)
+		Shrine.update(math.min(dt, 0.2))
+	end)
+end
+
+function Shrine.timeLeft(): number
+	return math.max(0, readyAt - Characters.now())
+end
+
+return Shrine

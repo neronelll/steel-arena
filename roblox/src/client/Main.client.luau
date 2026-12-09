@@ -22,6 +22,8 @@ local Input = require(script.Parent.Input)
 local KillFeed = require(script.Parent.KillFeed)
 local Scoreboard = require(script.Parent.Scoreboard)
 local ShopUI = require(script.Parent.ShopUI)
+local SettingsUI = require(script.Parent.SettingsUI)
+local HelpUI = require(script.Parent.HelpUI)
 local SoundKit = require(script.Parent.SoundKit)
 
 CameraRig.init()
@@ -49,16 +51,42 @@ Animator.start()
 Effects.start()
 
 Effects.init(remotes.Effect, {
-	shake = CameraRig.shake,
+	shake = function(power: number)
+		local scale = player:GetAttribute("SettingShake")
+		if typeof(scale) ~= "number" then
+			scale = 1
+		end
+		CameraRig.shake(power * scale)
+	end,
 	flash = Hud.flashHit,
 	storm = SoundKit.setStorm,
 })
+
+-- Preferences: sound level, camera shake, damage numbers and radar.
+local function applyPreferences(values)
+	if typeof(values) ~= "table" then
+		return
+	end
+	Effects.setOptions({ volume = values.volume, hitNumbers = values.hitNumbers })
+	SoundKit.setMasterVolume(tonumber(values.volume) or 0.8)
+end
+
+SettingsUI.init(remotes)
+HelpUI.init()
+SettingsUI.onApply = applyPreferences
+applyPreferences(SettingsUI.get())
 
 Hud.onOpenSelect = function()
 	LoadoutUI.show()
 end
 Hud.onToggleScoreboard = function()
 	Scoreboard.toggle()
+end
+Hud.onOpenSettings = function()
+	SettingsUI.show()
+end
+Hud.onOpenHelp = function()
+	HelpUI.toggle()
 end
 LoadoutUI.onOpenShop = function()
 	ShopUI.show()
@@ -129,6 +157,7 @@ local function applyProfile(data)
 	ShopUI.setProfile(data)
 	Effects.setProfile(data)
 	LoadoutUI.setProfile(data)
+	SettingsUI.setProfile(data)
 end
 
 remotes.Profile.OnClientEvent:Connect(function(kind, data)

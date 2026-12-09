@@ -15,6 +15,7 @@ local Match = require(script.Parent.Match)
 local Progress = require(script.Parent.Progress)
 local Powerups = require(script.Parent.Powerups)
 local Storm = require(script.Parent.Storm)
+local Shrine = require(script.Parent.Shrine)
 
 Players.CharacterAutoLoads = false
 
@@ -64,6 +65,7 @@ Bots.init()
 Progress.init(remotes.Profile)
 Storm.init(remotes.Effect, state)
 Powerups.init(remotes.Effect)
+Shrine.init(remotes.Effect, remotes.MatchEvent)
 
 Arena.startHazards(function(pos, radius, damage)
 	Combat.areaDamage(nil, pos, radius, damage, 0, 8, "environment")
@@ -112,6 +114,8 @@ remotes.Shop.OnServerEvent:Connect(function(player: Player, data)
 		ok, message = Progress.buy(player, data.id)
 	elseif data.action == "equip" and typeof(data.id) == "string" and typeof(data.slot) == "string" then
 		ok, message = Progress.equip(player, data.slot, data.id)
+	elseif data.action == "settings" then
+		ok, message = Progress.setSettings(player, data.settings)
 	else
 		ok, message = false, "Неверный запрос"
 	end

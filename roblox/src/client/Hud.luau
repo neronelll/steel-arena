@@ -11,6 +11,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Builds = require(Shared.Builds)
 local Config = require(Shared.Config)
 local TargetUtil = require(Shared.TargetUtil)
+local Settings = require(Shared.Settings)
 
 local Hud = {}
 
@@ -40,6 +41,8 @@ local resultEndsAt = 0
 
 Hud.onOpenSelect = function() end
 Hud.onToggleScoreboard = function() end
+Hud.onOpenSettings = function() end
+Hud.onOpenHelp = function() end
 
 local function make(className: string, props: { [string]: any }, parent: Instance?): any
 	local inst = Instance.new(className)
@@ -305,7 +308,7 @@ local function buildActions()
 	tableButton = make("TextButton", {
 		Name = "Table",
 		Size = UDim2.fromOffset(92, 26),
-		Position = UDim2.new(1, -18, 0, 214),
+		Position = UDim2.new(1, -18, 0, 250),
 		AnchorPoint = Vector2.new(1, 0),
 		BackgroundColor3 = Color3.fromRGB(10, 11, 15),
 		BackgroundTransparency = 0.2,
@@ -319,6 +322,44 @@ local function buildActions()
 	stroke(tableButton, Color3.fromRGB(232, 201, 138), 1, 0.55)
 	tableButton.MouseButton1Click:Connect(function()
 		Hud.onToggleScoreboard()
+	end)
+
+	local settingsButton = make("TextButton", {
+		Name = "Settings",
+		Size = UDim2.fromOffset(92, 26),
+		Position = UDim2.new(1, -18, 0, 284),
+		AnchorPoint = Vector2.new(1, 0),
+		BackgroundColor3 = Color3.fromRGB(10, 11, 15),
+		BackgroundTransparency = 0.2,
+		Text = "НАСТР",
+		Font = Enum.Font.GothamBold,
+		TextSize = 10,
+		TextColor3 = Color3.fromRGB(232, 201, 138),
+		Parent = gui,
+	}, gui)
+	corner(settingsButton, 8)
+	stroke(settingsButton, Color3.fromRGB(232, 201, 138), 1, 0.55)
+	settingsButton.MouseButton1Click:Connect(function()
+		Hud.onOpenSettings()
+	end)
+
+	local helpButton = make("TextButton", {
+		Name = "Help",
+		Size = UDim2.fromOffset(92, 26),
+		Position = UDim2.new(1, -18, 0, 318),
+		AnchorPoint = Vector2.new(1, 0),
+		BackgroundColor3 = Color3.fromRGB(10, 11, 15),
+		BackgroundTransparency = 0.2,
+		Text = "ПОМОЩЬ H",
+		Font = Enum.Font.GothamBold,
+		TextSize = 10,
+		TextColor3 = Color3.fromRGB(232, 201, 138),
+		Parent = gui,
+	}, gui)
+	corner(helpButton, 8)
+	stroke(helpButton, Color3.fromRGB(232, 201, 138), 1, 0.55)
+	helpButton.MouseButton1Click:Connect(function()
+		Hud.onOpenHelp()
 	end)
 
 	local function fire(action: string)
@@ -682,6 +723,7 @@ function Hud.update(dt: number)
 	if not visible then
 		return
 	end
+	radarFrame.Visible = Settings.read(player, "showRadar")
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	local alive = humanoid ~= nil and humanoid.Health > 0
 	local hp = humanoid and math.max(0, humanoid.Health / humanoid.MaxHealth) or 0
@@ -727,6 +769,16 @@ function Hud.update(dt: number)
 	else
 		stormText.Text = "ЗОНА СТАБИЛЬНА"
 		stormText.TextColor3 = Color3.fromRGB(140, 150, 160)
+	end
+	if stormActive then
+		local fighterRoot = character:FindFirstChild("HumanoidRootPart")
+		if fighterRoot then
+			local outside = Config.flat(fighterRoot.Position).Magnitude - stormRadius
+			if outside > 0 then
+				stormText.Text = string.format("ВНЕ ЗОНЫ · ДО КРАЯ %d · УРОН %d/С", math.ceil(outside), Config.Storm.Dps)
+				stormText.TextColor3 = Color3.fromRGB(255, 138, 138)
+			end
+		end
 	end
 
 	-- Execute becomes available when a nearby enemy is low or staggered.
@@ -842,6 +894,9 @@ function Hud.showResult(data)
 	resultFrame.Visible = true
 	resultTitle.Text = "МАТЧ ОКОНЧЕН"
 	resultSub.Text = "Победитель: " .. tostring(data.winner or "—") .. (data.mutator and (" · " .. tostring(data.mutator)) or "")
+	if typeof(data.mvp) == "table" then
+		resultSub.Text = resultSub.Text .. string.format(" · MVP %s (%d урона)", tostring(data.mvp.name), tonumber(data.mvp.damage) or 0)
+	end
 	if lastReward then
 		rewardText.Text = string.format("+%d ОПЫТА · +%d МОНЕТ · МЕСТО %d", lastReward.xp or 0, lastReward.coins or 0, lastReward.place or 0)
 	else

@@ -11,6 +11,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local TargetUtil = require(Shared.TargetUtil)
 local Scoreboard = require(script.Parent.Scoreboard)
 local ShopUI = require(script.Parent.ShopUI)
+local SettingsUI = require(script.Parent.SettingsUI)
+local HelpUI = require(script.Parent.HelpUI)
 local CameraRig = require(script.Parent.CameraRig)
 
 local Input = {}
@@ -50,7 +52,7 @@ function Input.init(remotes)
 		remotes.Action:FireServer(action)
 	end
 
-	local function cycleSpectate()
+	local function cycleSpectate(direction: number?)
 		local fighters = Workspace:FindFirstChild("Fighters")
 		if not fighters then
 			return
@@ -64,9 +66,11 @@ function Input.init(remotes)
 		if #pool == 0 then
 			return
 		end
-		spectateIndex += 1
+		spectateIndex += (direction or 1)
 		if spectateIndex > #pool then
 			spectateIndex = 1
+		elseif spectateIndex < 1 then
+			spectateIndex = #pool
 		end
 		CameraRig.setSpectate(pool[spectateIndex])
 	end
@@ -84,6 +88,18 @@ function Input.init(remotes)
 				end
 				return
 			end
+			if key == Enum.KeyCode.H then
+				if not processed then
+					HelpUI.toggle()
+				end
+				return
+			end
+			if key == Enum.KeyCode.P then
+				if not processed then
+					SettingsUI.toggle()
+				end
+				return
+			end
 			if processed then
 				return
 			end
@@ -92,7 +108,9 @@ function Input.init(remotes)
 			elseif key == Enum.KeyCode.X then
 				fire("execute")
 			elseif key == Enum.KeyCode.V then
-				cycleSpectate()
+				cycleSpectate(1)
+			elseif key == Enum.KeyCode.C then
+				cycleSpectate(-1)
 			elseif key == Enum.KeyCode.Q then
 				fire("tech")
 			elseif key == Enum.KeyCode.E then

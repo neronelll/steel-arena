@@ -3,7 +3,7 @@
 
 local Config = {}
 
-Config.Version = "2.0"
+Config.Version = "2.1"
 
 Config.Arena = {
 	HalfX = 56,
@@ -176,6 +176,42 @@ Config.Mutators = {
 		fog = 0.85,
 		tint = Color3.fromRGB(222, 214, 232),
 	},
+}
+
+-- Kill streak rewards. Applied by Server/Streaks.luau.
+Config.Streaks = {
+	ShieldAt = 3,
+	ShieldAmount = 30,
+	ShieldTime = 10,
+	HealAt = 5,
+	Heal = 28,
+	HasteTime = 6,
+	UltAt = 7,
+	Ult = 30,
+	FullAt = 10,
+	FullShield = 50,
+}
+
+-- Center shrine: stand inside the sigil to charge the ultimate.
+Config.ShrinePosition = Vector3.new(0, 0, 0)
+
+Config.Shrine = {
+	Radius = 7,
+	HoldTime = 3,
+	Cooldown = 25,
+	Ult = 35,
+	Heal = 30,
+}
+
+-- Assist reward. Paid to fighters who damaged the victim shortly before death.
+Config.Assist = {
+	Ult = 10,
+}
+
+-- Bounty on the current leader. Paid to the fighter who removes the leader.
+Config.Bounty = {
+	Ult = 25,
+	Xp = 14,
 }
 
 Config.Difficulty = {

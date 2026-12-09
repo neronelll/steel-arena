@@ -19,6 +19,8 @@ local hooks = {
 }
 local localCharacter: any = nil
 local profile = nil
+local soundVolume = 1
+local showNumbers = true
 
 local SOUNDS = {
 	swing = "rbxasset://sounds/swordslash.wav",
@@ -250,7 +252,7 @@ local function sound(id: string, position: Vector3?, pitch: number?)
 	holder.Parent = fxFolder
 	local s = Instance.new("Sound")
 	s.SoundId = asset
-	s.Volume = id == "hit" and 0.55 or 0.6
+	s.Volume = (id == "hit" and 0.55 or 0.6) * soundVolume
 	s.PlaybackSpeed = pitch or (id == "hit" and 1.15 or 1)
 	s.RollOffMaxDistance = 90
 	s.RollOffMode = Enum.RollOffMode.Inverse
@@ -302,6 +304,19 @@ function Effects.setProfile(newProfile)
 	end
 end
 
+-- Preferences: sound level and floating damage numbers.
+function Effects.setOptions(options)
+	if typeof(options) ~= "table" then
+		return
+	end
+	if typeof(options.volume) == "number" then
+		soundVolume = math.clamp(options.volume, 0, 1)
+	end
+	if typeof(options.hitNumbers) == "boolean" then
+		showNumbers = options.hitNumbers
+	end
+end
+
 function Effects.play(kind: string, data)
 	if not data then
 		data = {}
@@ -320,9 +335,9 @@ function Effects.play(kind: string, data)
 	if kind == "hit" then
 		local heavy = data.heavy == true
 		burst(pos, color, heavy and 22 or 12, heavy and 20 or 12, heavy and 0.75 or 0.45)
-		if data.amount and data.amount > 0 then
+		if showNumbers and data.amount and data.amount > 0 then
 			damageNumber(pos, data.amount, color, heavy)
-		elseif data.absorbed and data.absorbed > 0 then
+		elseif showNumbers and data.absorbed and data.absorbed > 0 then
 			floatText(pos, "-" .. tostring(data.absorbed), Color3.fromRGB(150, 205, 255), 16)
 		end
 		if data.victim == localCharacter then

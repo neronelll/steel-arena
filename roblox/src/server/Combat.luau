@@ -187,7 +187,8 @@ function Combat.damage(victimSt, amount: number, attackerSt, push: number, postu
 		attackerSt.stunUntil = t + 0.9
 		attackerSt.actionUntil = 0
 		Characters.setAction(attackerSt, "", 0)
-		fx("parry", { pos = victimRoot.Position + Vector3.new(0, 2, 0), color = victimSt.stats.build.color })
+					victimSt.stamina = math.min(Config.Stamina.Max, victimSt.stamina + 18)
+			fx("parry", { pos = victimRoot.Position + Vector3.new(0, 2, 0), color = victimSt.stats.build.color })
 		fx("sound", { id = "parry", pos = victimRoot.Position })
 		Characters.sync(victimSt)
 		return
@@ -251,6 +252,9 @@ function Combat.damage(victimSt, amount: number, attackerSt, push: number, postu
 		victimSt.lastHitter = attackerSt
 		victimSt.lastHitAt = t
 		victimSt.streak = 0
+		-- Damage log for assists. Match pays helpers after a kill.
+		victimSt.contributors = victimSt.contributors or {}
+		victimSt.contributors[attackerSt] = { at = t }
 	end
 
 	if posture > 0 then
@@ -326,6 +330,19 @@ function Combat.kill(victimSt, killerSt)
 	if humanoid then
 		humanoid.Health = 0
 	end
+
+	-- Helpers keep a share if their last hit is recent.
+	local assistants = {}
+	if victimSt.contributors then
+		local t = now()
+		for helper, entry in victimSt.contributors do
+			if helper ~= killerSt and helper ~= victimSt and t - (entry.at or 0) <= Config.Combat.KillCreditTime then
+				table.insert(assistants, helper)
+			end
+		end
+		victimSt.contributors = nil
+	end
+	victimSt.assistants = assistants
 
 	if killerSt and killerSt ~= victimSt then
 		killerSt.kills += 1
