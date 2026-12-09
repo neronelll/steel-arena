@@ -49,8 +49,8 @@ function KillFeed.init()
 	list = make("Frame", {
 		Name = "Feed",
 		Size = UDim2.fromOffset(270, 140),
-		Position = UDim2.new(1, -18, 0, 216),
-		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromOffset(18, 112),
+		AnchorPoint = Vector2.new(0, 0),
 		BackgroundTransparency = 1,
 		Parent = gui,
 	}, gui)
@@ -58,7 +58,7 @@ function KillFeed.init()
 		Padding = UDim.new(0, 4),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 		VerticalAlignment = Enum.VerticalAlignment.Top,
-		HorizontalAlignment = Enum.HorizontalAlignment.Right,
+		HorizontalAlignment = Enum.HorizontalAlignment.Left,
 		Parent = list,
 	}, list)
 
@@ -129,7 +129,7 @@ function KillFeed.add(data)
 		BackgroundTransparency = 1,
 		Font = Enum.Font.GothamBold,
 		TextSize = 11,
-		TextXAlignment = Enum.TextXAlignment.Right,
+		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = Color3.fromRGB(226, 222, 212),
 		RichText = true,
 		Text = string.format(
@@ -164,6 +164,63 @@ function KillFeed.add(data)
 	end)
 end
 
+-- Field pickup. Short line so the feed stays readable.
+function KillFeed.pickup(data)
+	if not gui or typeof(data) ~= "table" then
+		return
+	end
+	local names = {
+		health = "+ИСЦЕЛЕНИЕ",
+		stamina = "+ВЫНОСЛИВОСТЬ",
+		ult = "+УЛЬТА",
+		haste = "+УСКОРЕНИЕ",
+		shield = "+БАРЬЕР",
+	}
+	local row = make("Frame", {
+		Size = UDim2.fromOffset(270, 20),
+		BackgroundColor3 = Color3.fromRGB(10, 11, 15),
+		BackgroundTransparency = 0.4,
+		BorderSizePixel = 0,
+		Parent = list,
+	}, list)
+	make("UICorner", { CornerRadius = UDim.new(0, 5) }, row)
+	local color = data.color or Color3.fromRGB(232, 201, 138)
+	local label = make("TextLabel", {
+		Size = UDim2.new(1, -12, 1, 0),
+		Position = UDim2.fromOffset(6, 0),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.GothamBold,
+		TextSize = 10,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = Color3.fromRGB(210, 206, 198),
+		RichText = true,
+		Text = string.format(
+			'<font color="%s">%s</font> <font color="#8a8a82">·</font> <font color="%s">%s</font>',
+			hex(color:Lerp(Color3.new(1, 1, 1), 0.35)),
+			tostring(data.name or "?"),
+			hex(color),
+			names[data.kind] or "+БОНУС"
+		),
+		Parent = row,
+	}, row)
+	table.insert(rows, row)
+	if #rows > 5 then
+		local old = table.remove(rows, 1)
+		if old then
+			old:Destroy()
+		end
+	end
+	task.delay(4, function()
+		if row.Parent then
+			TweenService:Create(row, TweenInfo.new(0.35), { BackgroundTransparency = 1 }):Play()
+			TweenService:Create(label, TweenInfo.new(0.35), { TextTransparency = 1 }):Play()
+			task.delay(0.4, function()
+				row:Destroy()
+			end)
+		end
+	end)
+end
+
 function KillFeed.streak(data)
 	if not gui or typeof(data) ~= "table" then
 		return
@@ -183,9 +240,10 @@ function KillFeed.streak(data)
 	bannerLabel.Text = string.format("%s · %d", tostring(data.name or "?"), streak)
 	bannerLabel.TextColor3 = isLocal and Color3.fromRGB(255, 236, 190) or Color3.fromRGB(240, 230, 210)
 	local titles = {
-		[3] = "Серия из трёх",
-		[6] = "Неостановимый",
-		[9] = "Кровавая серия",
+		[3] = "Серия из трёх · барьер",
+		[5] = "Пятёрка · лечение и ускорение",
+		[7] = "Семёрка · заряд ульты",
+		[10] = "Десятка · неудержим",
 	}
 	bannerSub.Text = titles[streak] or "Серия устранений"
 	bannerUntil = Workspace:GetServerTimeNow() + 2.4

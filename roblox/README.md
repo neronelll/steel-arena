@@ -43,7 +43,7 @@ Then open `SteelArena.rbxlx` in Studio.
 - **Storm zone** — after 92 seconds the safe zone closes on the temple. Fighters
   outside take damage every tick. The HUD shows radius and damage.
 - **Field pickups** — health, stamina, ultimate charge, haste and shields spawn
-  on six pads. Bots pick them up too.
+  on six pads. Bots pick them up too, and the feed lists each pickup.
 - **Center shrine** — stand in the sigil for three seconds to gain 35 ultimate
   charge and 30 health. The sigil dims for 25 seconds after each use, so the
   middle of the arena is a real objective.
@@ -71,7 +71,8 @@ Then open `SteelArena.rbxlx` in Studio.
 - **HUD** — health, stamina, ultimate charge, cooldowns, heavy strike, execution
   prompt, combo meter, status effects, kills, place, timer, leader, storm line
   with the distance to the safe zone, shrine timer on the radar, target
-  bracket, kill feed, streak banners, full scoreboard, death
+  bracket, kill feed and pickup feed, streak banners, low-health tint, full
+  scoreboard, death
   screen with killer name, respawn countdown, spectate camera and result screen
   with XP and coin reward.
 - **Preferences** — sound level, camera shake, floating damage numbers and the

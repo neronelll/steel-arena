@@ -204,6 +204,8 @@ remotes.MatchEvent.OnClientEvent:Connect(function(kind, data)
 		KillFeed.add(data)
 	elseif kind == "streak" then
 		KillFeed.streak(data)
+	elseif kind == "pickup" then
+		KillFeed.pickup(data)
 	elseif kind == "reward" then
 		Hud.setReward(data)
 	elseif kind == "suddenDeath" then

@@ -17,6 +17,7 @@ local folder: Folder
 local pads = {}
 local active = true
 local effectRemote: RemoteEvent
+local matchRemote = nil
 local rng = Random.new()
 
 local COLORS = {
@@ -195,6 +196,9 @@ function Powerups.update()
 							pad.light.Brightness = 0
 							pad.label.Text = ""
 							local color = COLORS[pad.kind] or Config.Colors.Gold
+							if matchRemote then
+								matchRemote:FireAllClients("pickup", { name = st.name, kind = pad.kind, color = color })
+							end
 							if effectRemote then
 								effectRemote:FireAllClients("powerup", {
 									pos = pad.position + Vector3.new(0, 2.4, 0),
@@ -219,8 +223,9 @@ function Powerups.update()
 	end
 end
 
-function Powerups.init(remote: RemoteEvent)
+function Powerups.init(remote: RemoteEvent, events: RemoteEvent?)
 	effectRemote = remote
+	matchRemote = events
 	local existing = Workspace:FindFirstChild("Powerups")
 	if existing then
 		existing:Destroy()
