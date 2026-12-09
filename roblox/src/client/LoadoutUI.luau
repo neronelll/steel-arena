@@ -24,6 +24,20 @@ local abilityNote, armorNote, passiveNote, statusLabel, deployButton, closeButto
 local profileLabel, shopButton
 
 LoadoutUI.onOpenShop = function() end
+LoadoutUI.onOpenHelp = function() end
+
+local STATUS_NAMES = {
+	burn = "ГОРЕНИЕ",
+	slow = "ЗАМЕДЛЕНИЕ",
+	mark = "МЕТКА",
+	none = "БЕЗ СТАТУСА",
+}
+
+local DIFFICULTY_NOTES = {
+	easy = "Боты медленно реагируют и редко защищаются",
+	normal = "Боты держат дистанцию и уклоняются",
+	hard = "Боты быстро реагируют и наказывают ошибки",
+}
 
 local function make(className: string, props: { [string]: any }, parent: Instance?): any
 	local inst = Instance.new(className)
@@ -62,6 +76,15 @@ end
 
 local function healthSpeed(build): string
 	return string.format("HP %d · СКОРОСТЬ %.1f · ДАЛЬНОСТЬ %.0f", build.hp, build.speed, build.attack.reach)
+end
+
+local function statusLine(build): string
+	local status = STATUS_NAMES[build.status or "none"] or "БЕЗ СТАТУСА"
+	local back = build.backstab or 1
+	if back > 1.01 then
+		return string.format("%s · СПИНА ×%.2f", status, back)
+	end
+	return status
 end
 
 local function refreshCards()
@@ -213,6 +236,24 @@ function LoadoutUI.init(remoteFolder)
 	shopButton.MouseButton1Click:Connect(function()
 		LoadoutUI.onOpenShop()
 	end)
+
+	local helpButton = make("TextButton", {
+		Size = UDim2.fromOffset(70, 26),
+		Position = UDim2.new(1, -196, 0, 10),
+		BackgroundColor3 = Color3.fromRGB(22, 22, 30),
+		BorderSizePixel = 0,
+		Text = "ПРАВИЛА",
+		Font = Enum.Font.GothamBold,
+		TextSize = 9,
+		TextColor3 = Color3.fromRGB(232, 201, 138),
+		AutoButtonColor = false,
+		Parent = panel,
+	}, panel)
+	corner(helpButton, 6)
+	stroke(helpButton, Color3.fromRGB(232, 201, 138), 1, 0.6)
+	helpButton.MouseButton1Click:Connect(function()
+		LoadoutUI.onOpenHelp()
+	end)
 	label(panel, "БИЛДЫ АССАСИНА", UDim2.new(1, 0, 0, 18), UDim2.fromOffset(0, 35), 11, Color3.fromRGB(168, 166, 158))
 	label(panel, "Каждый за себя · 8 бойцов · до 10 устранений", UDim2.new(1, 0, 0, 16), UDim2.fromOffset(0, 53), 10, Color3.fromRGB(126, 126, 122))
 
@@ -234,7 +275,7 @@ function LoadoutUI.init(remoteFolder)
 		local build = Builds.get(id)
 		local card = make("TextButton", {
 			Name = id,
-			Size = UDim2.new(1, 0, 0, 76),
+			Size = UDim2.new(1, 0, 0, 86),
 			BackgroundColor3 = Color3.fromRGB(16, 17, 22),
 			BackgroundTransparency = 0.08,
 			BorderSizePixel = 0,
@@ -260,6 +301,7 @@ function LoadoutUI.init(remoteFolder)
 		label(card, build.techniqueName, UDim2.new(0, 130, 0, 14), UDim2.new(1, -240, 0, 12), 9, Color3.fromRGB(206, 206, 200), Enum.TextXAlignment.Right)
 		label(card, build.ultimateName, UDim2.new(0, 130, 0, 14), UDim2.new(1, -240, 0, 30), 9, Color3.fromRGB(206, 206, 200), Enum.TextXAlignment.Right)
 		label(card, "ПРИЁМ / УЛЬТА", UDim2.new(0, 130, 0, 12), UDim2.new(1, -240, 0, 48), 8, Color3.fromRGB(120, 120, 116), Enum.TextXAlignment.Right)
+		label(card, statusLine(build), UDim2.new(1, -272, 0, 14), UDim2.fromOffset(18, 68), 8, build.color:Lerp(Color3.new(1, 1, 1), 0.45), Enum.TextXAlignment.Left)
 		card.MouseButton1Click:Connect(function()
 			selectBuild(id)
 		end)
@@ -370,6 +412,7 @@ function LoadoutUI.init(remoteFolder)
 		stroke(button, Color3.fromRGB(232, 201, 138), 1, 0.7)
 		button.MouseButton1Click:Connect(function()
 			selectedDifficulty = entry[1]
+			statusLabel.Text = DIFFICULTY_NOTES[entry[1]] or ""
 			refreshCards()
 		end)
 		difficultyButtons[entry[1]] = button

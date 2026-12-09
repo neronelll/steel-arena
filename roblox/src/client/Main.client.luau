@@ -92,6 +92,9 @@ end
 LoadoutUI.onOpenShop = function()
 	ShopUI.show()
 end
+LoadoutUI.onOpenHelp = function()
+	HelpUI.show()
+end
 
 local function applyMutator(mutator)
 	if typeof(mutator) ~= "table" then
@@ -193,6 +196,8 @@ remotes.MatchEvent.OnClientEvent:Connect(function(kind, data)
 	elseif kind == "roundEnd" then
 		Hud.showResult(data or {})
 		SoundKit.setStorm(false)
+		local top = data and data.results and data.results[1]
+		SoundKit.round(top ~= nil and top.name == player.DisplayName)
 	elseif kind == "notice" then
 		Hud.notice((data and data.text) or "")
 	elseif kind == "kill" then

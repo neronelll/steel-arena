@@ -63,6 +63,15 @@ function SoundKit.setStorm(active: boolean)
 	storm.Volume = active and 0.11 or 0
 end
 
+-- Round result sting. Victory is higher and brighter.
+function SoundKit.round(won: boolean)
+	local sound = create("rbxasset://sounds/electronicpingshort.wav", false, won and 0.22 or 0.14, won and 1.4 or 0.72)
+	sound:Play()
+	task.delay(3, function()
+		sound:Destroy()
+	end)
+end
+
 function SoundKit.click()
 	local sound = create("rbxasset://sounds/electronicpingshort.wav", false, 0.18, 1.6)
 	sound:Play()

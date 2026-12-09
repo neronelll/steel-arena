@@ -32,6 +32,7 @@ local targetGui, targetHighlight
 local flashFrame
 local deathFrame, deathCountdown
 local hitMarkerLines = {}
+local lowHealth
 local resultFrame, resultList, resultTitle, resultSub, resultTimer
 local noticeLabel
 local hudClock = 0
@@ -405,6 +406,16 @@ local function buildOverlays()
 		Parent = gui,
 	}, gui)
 
+	lowHealth = make("Frame", {
+		Name = "LowHealth",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.fromRGB(120, 18, 22),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 13,
+		Parent = gui,
+	}, gui)
+
 	deathFrame = make("Frame", {
 		Name = "Death",
 		Size = UDim2.fromOffset(280, 96),
@@ -761,6 +772,12 @@ function Hud.update(dt: number)
 	local hp = humanoid and math.max(0, humanoid.Health / humanoid.MaxHealth) or 0
 	hpFill.Size = UDim2.fromScale(hp, 1)
 	hpText.Text = tostring(math.ceil(humanoid and humanoid.Health or 0))
+	-- Red edge tint when health is low. Quiet, not a strobing effect.
+	if alive and hp < 0.34 then
+		lowHealth.BackgroundTransparency = 1 - (0.34 - hp) / 0.34 * 0.16
+	else
+		lowHealth.BackgroundTransparency = 1
+	end
 	if humanoid and humanoid.Health < lastHealth - 0.5 then
 		Hud.flashHit(1)
 	end
