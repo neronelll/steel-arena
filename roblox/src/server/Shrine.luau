@@ -28,8 +28,8 @@ local function shade(on: boolean)
 	if not beam or not beam.Parent then
 		return
 	end
-	TweenService:Create(beam, TweenInfo.new(0.35), { Transparency = on and 0.72 or 0.96 }):Play()
-	TweenService:Create(disc, TweenInfo.new(0.35), { Transparency = on and 0.3 or 0.75 }):Play()
+	TweenService:Create(beam, TweenInfo.new(0.35), { Transparency = on and 0.78 or 0.96 }):Play()
+	TweenService:Create(disc, TweenInfo.new(0.35), { Transparency = on and 0.45 or 0.78 }):Play()
 end
 
 function Shrine.build()
@@ -50,7 +50,7 @@ function Shrine.build()
 	disc.CastShadow = false
 	disc.Material = Enum.Material.Neon
 	disc.Color = Config.Colors.Gold
-	disc.Transparency = 0.35
+	disc.Transparency = 0.45
 	disc.Size = Vector3.new(0.2, Config.Shrine.Radius * 2, Config.Shrine.Radius * 2)
 	disc.CFrame = CFrame.new(0, 0.45, 0) * CFrame.Angles(0, 0, math.rad(90))
 	disc.Parent = folder
@@ -63,9 +63,10 @@ function Shrine.build()
 	beam.CastShadow = false
 	beam.Material = Enum.Material.Neon
 	beam.Color = Config.Colors.Moon
-	beam.Transparency = 0.72
-	beam.Size = Vector3.new(Config.Shrine.Radius * 1.2, 26, Config.Shrine.Radius * 1.2)
-	beam.CFrame = CFrame.new(0, 13, 0)
+	-- Keep the beam under the pagoda roof, which starts near y = 15.
+	beam.Transparency = 0.78
+	beam.Size = Vector3.new(Config.Shrine.Radius * 1.2, 12, Config.Shrine.Radius * 1.2)
+	beam.CFrame = CFrame.new(0, 6.6, 0)
 	beam.Parent = folder
 end
 
