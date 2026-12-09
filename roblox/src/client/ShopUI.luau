@@ -19,6 +19,7 @@ local grid: ScrollingFrame
 local coinLabel, levelLabel, statsLabel
 local tabButtons = {}
 local open = false
+local pendingBuy = nil
 
 local function make(className: string, props: { [string]: any }, parent: Instance?): any
 	local inst = Instance.new(className)
@@ -106,7 +107,9 @@ local function rebuild()
 		}, card)
 		label(card, item.name, UDim2.new(1, -24, 0, 22), UDim2.fromOffset(16, 8), 13, Color3.fromRGB(240, 238, 232), Enum.TextXAlignment.Left)
 		label(card, item.note, UDim2.new(1, -24, 0, 28), UDim2.fromOffset(16, 30), 9, Color3.fromRGB(152, 152, 148), Enum.TextXAlignment.Left)
-		local statusText = isEquipped and "НАДЕТО" or (isOwned and "НАДЕТЬ" or (tostring(item.cost) .. " МОНЕТ"))
+		local confirming = pendingBuy == item.id and not isOwned and not isEquipped
+		local statusText = isEquipped and "НАДЕТО"
+			or (isOwned and "НАДЕТЬ" or (confirming and "ПОДТВЕРДИТЬ?" or (tostring(item.cost) .. " МОНЕТ")))
 		local action = make("TextButton", {
 			Size = UDim2.new(1, -24, 0, 26),
 			Position = UDim2.fromOffset(16, 68),
@@ -127,8 +130,13 @@ local function rebuild()
 			end
 			if isOwned then
 				remotes.Shop:FireServer({ action = "equip", slot = item.slot, id = item.id })
-			else
+			elseif pendingBuy == item.id then
+				pendingBuy = nil
 				remotes.Shop:FireServer({ action = "buy", id = item.id })
+			else
+				-- Two clicks: the first one only asks for confirmation.
+				pendingBuy = item.id
+				rebuild()
 			end
 		end)
 		if border then
@@ -172,6 +180,7 @@ function ShopUI.setProfile(newProfile)
 		return
 	end
 	profile = newProfile
+	pendingBuy = nil
 	refreshHeader()
 	rebuild()
 end
@@ -192,6 +201,7 @@ function ShopUI.hide()
 		return
 	end
 	open = false
+	pendingBuy = nil
 	gui.Enabled = false
 end
 
@@ -286,6 +296,7 @@ function ShopUI.init(remoteFolder)
 		make("UIStroke", { Color = Color3.fromRGB(232, 201, 138), Thickness = 1, Transparency = 0.7 }, button)
 		button.MouseButton1Click:Connect(function()
 			tab = entry[1]
+			pendingBuy = nil
 			refreshTabs()
 			rebuild()
 		end)

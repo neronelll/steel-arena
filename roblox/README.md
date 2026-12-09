@@ -63,7 +63,8 @@ Then open `SteelArena.rbxlx` in Studio.
   gives XP and coins from kills, place and victory. If DataStore is off (Studio
   without API access), progress stays for the session.
 - **Cosmetic shop** — six blade trails, four kill effects and four victory
-  poses. Buy with coins and equip from the lobby (`B`).
+  poses. Buy with coins and equip from the lobby (`B`). Two clicks confirm a
+  purchase, and the panel lists your lifetime stats.
 - **VFX** — build-colored blade trails and cosmetic trail colors, slash
   crescents, kunai, rings, jade beam, ember pillar, dash afterimages, hit sparks,
   shield hits, burn/slow/mark motes, damage numbers, hit marker on your own
