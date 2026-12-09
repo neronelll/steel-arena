@@ -31,9 +31,11 @@ local radarFrame
 local targetGui, targetHighlight
 local flashFrame
 local deathFrame, deathCountdown
+local hitMarkerLines = {}
 local resultFrame, resultList, resultTitle, resultSub, resultTimer
 local noticeLabel
 local hudClock = 0
+local shrineLine
 local healthBars = {}
 local lastHealth = 0
 local uiClock = 0
@@ -148,7 +150,7 @@ end
 local function buildRadar()
 	radarFrame = make("Frame", {
 		Name = "Radar",
-		Size = UDim2.fromOffset(156, 132),
+		Size = UDim2.fromOffset(156, 150),
 		Position = UDim2.new(1, -18, 0, 76),
 		AnchorPoint = Vector2.new(1, 0),
 		BackgroundColor3 = Color3.fromRGB(10, 11, 15),
@@ -159,8 +161,10 @@ local function buildRadar()
 	corner(radarFrame, 10)
 	stroke(radarFrame, Color3.fromRGB(232, 201, 138), 1, 0.6)
 	textLabel(radarFrame, "АРЕНА", UDim2.new(1, 0, 0, 16), UDim2.fromOffset(0, 2), 10, Color3.fromRGB(232, 201, 138))
+	shrineLine = textLabel(radarFrame, "СВЯТИЛИЩЕ", UDim2.new(1, -16, 0, 14), UDim2.new(0, 8, 1, -18), 9, Color3.fromRGB(150, 160, 180))
+	shrineLine.TextXAlignment = Enum.TextXAlignment.Left
 	local map = make("Frame", {
-		Size = UDim2.new(1, -16, 1, -28),
+		Size = UDim2.new(1, -16, 1, -46),
 		Position = UDim2.fromOffset(8, 20),
 		BackgroundColor3 = Color3.fromRGB(22, 24, 31),
 		BackgroundTransparency = 0.2,
@@ -448,6 +452,24 @@ local function buildOverlays()
 		Parent = gui,
 	}, gui)
 
+	for i = 1, 4 do
+		local dx = (i % 2 == 0) and 11 or -11
+		local dy = (i <= 2) and -11 or 11
+		local line = make("Frame", {
+			Name = "HitLine",
+			Size = UDim2.fromOffset(9, 2),
+			Position = UDim2.new(0.5, dx, 0.5, dy),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Rotation = (dx * dy > 0) and 45 or -45,
+			BackgroundColor3 = Color3.fromRGB(255, 240, 220),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ZIndex = 19,
+			Parent = gui,
+		}, gui)
+		table.insert(hitMarkerLines, line)
+	end
+
 	comboLabel = make("TextLabel", {
 		Name = "Combo",
 		Size = UDim2.fromOffset(240, 34),
@@ -591,6 +613,16 @@ function Hud.bindCharacter(model)
 		if humanoid then
 			lastHealth = humanoid.Health
 		end
+	end
+end
+
+-- Small cross that shows when the local fighter lands a hit.
+function Hud.hitMarker(heavy: boolean)
+	local color = heavy and Color3.fromRGB(255, 176, 120) or Color3.fromRGB(255, 240, 220)
+	for _, line in hitMarkerLines do
+		line.BackgroundColor3 = color
+		line.BackgroundTransparency = 0.05
+		TweenService:Create(line, TweenInfo.new(heavy and 0.45 or 0.3), { BackgroundTransparency = 1 }):Play()
 	end
 end
 
@@ -770,6 +802,16 @@ function Hud.update(dt: number)
 		stormText.Text = "ЗОНА СТАБИЛЬНА"
 		stormText.TextColor3 = Color3.fromRGB(140, 150, 160)
 	end
+	local shrineReady = stateFolder:GetAttribute("ShrineReady") == true
+	local shrineLeft = stateFolder:GetAttribute("ShrineLeft") or 0
+	if shrineReady then
+		shrineLine.Text = "СВЯТИЛИЩЕ ГОТОВО"
+		shrineLine.TextColor3 = Color3.fromRGB(232, 201, 138)
+	else
+		shrineLine.Text = "СВЯТИЛИЩЕ · " .. tostring(shrineLeft) .. " С"
+		shrineLine.TextColor3 = Color3.fromRGB(142, 152, 166)
+	end
+
 	if stormActive then
 		local fighterRoot = character:FindFirstChild("HumanoidRootPart")
 		if fighterRoot then

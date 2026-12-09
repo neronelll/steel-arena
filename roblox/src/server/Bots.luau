@@ -12,6 +12,7 @@ local TargetUtil = require(Shared.TargetUtil)
 local Characters = require(script.Parent.Characters)
 local Combat = require(script.Parent.Combat)
 local Storm = require(script.Parent.Storm)
+local Shrine = require(script.Parent.Shrine)
 
 local Bots = {}
 local active = true
@@ -252,6 +253,16 @@ local function think(st)
 	end
 	local targetRoot = target and TargetUtil.root(target)
 	local pickup = nearestPowerup(st)
+
+	-- A bot with a low ultimate contests the center shrine now and then.
+	if st.ult < 55 and Shrine.timeLeft() <= 0 and math.random() < 0.2 then
+		local centerDist = Config.flat(root.Position).Magnitude
+		if centerDist < 34 and centerDist > 2 then
+			moveAlong(st, Vector3.new(0, root.Position.Y, 0))
+			ai.nextThink = now() + 0.5
+			return
+		end
+	end
 
 	-- The storm kills. Run to the temple before looking for a fight.
 	if Storm.isActive() then

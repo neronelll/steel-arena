@@ -60,6 +60,7 @@ Effects.init(remotes.Effect, {
 	end,
 	flash = Hud.flashHit,
 	storm = SoundKit.setStorm,
+	hit = Hud.hitMarker,
 })
 
 -- Preferences: sound level, camera shake, damage numbers and radar.

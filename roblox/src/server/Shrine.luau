@@ -14,6 +14,8 @@ local Shrine = {}
 
 local effectRemote: RemoteEvent
 local matchRemote: RemoteEvent
+local stateFolder: Folder? = nil
+local shownLeft = -1
 local folder: Folder
 local beam: Part
 local disc: Part
@@ -102,14 +104,30 @@ local function grant(st)
 	end
 end
 
+local function publish(ready: boolean, seconds: number)
+	if not stateFolder then
+		return
+	end
+	if stateFolder:GetAttribute("ShrineReady") ~= ready then
+		stateFolder:SetAttribute("ShrineReady", ready)
+	end
+	if seconds ~= shownLeft then
+		shownLeft = seconds
+		stateFolder:SetAttribute("ShrineLeft", seconds)
+	end
+end
+
 function Shrine.update(dt: number)
 	if not active then
+		publish(false, 0)
 		return
 	end
 	local t = Characters.now()
 	if t < readyAt then
+		publish(false, math.ceil(readyAt - t))
 		return
 	end
+	publish(true, 0)
 	for st in pairs(holdTime) do
 		if not st.alive then
 			holdTime[st] = nil
@@ -146,9 +164,10 @@ function Shrine.update(dt: number)
 	end
 end
 
-function Shrine.init(remote: RemoteEvent, events: RemoteEvent)
+function Shrine.init(remote: RemoteEvent, events: RemoteEvent, state: Folder?)
 	effectRemote = remote
 	matchRemote = events
+	stateFolder = state
 	Shrine.build()
 	shade(true)
 	RunService.Heartbeat:Connect(function(dt)

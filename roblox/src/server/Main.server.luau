@@ -65,7 +65,7 @@ Bots.init()
 Progress.init(remotes.Profile)
 Storm.init(remotes.Effect, state)
 Powerups.init(remotes.Effect)
-Shrine.init(remotes.Effect, remotes.MatchEvent)
+Shrine.init(remotes.Effect, remotes.MatchEvent, state)
 
 Arena.startHazards(function(pos, radius, damage)
 	Combat.areaDamage(nil, pos, radius, damage, 0, 8, "environment")

@@ -66,11 +66,12 @@ Then open `SteelArena.rbxlx` in Studio.
   poses. Buy with coins and equip from the lobby (`B`).
 - **VFX** — build-colored blade trails and cosmetic trail colors, slash
   crescents, kunai, rings, jade beam, ember pillar, dash afterimages, hit sparks,
-  shield hits, burn/slow/mark motes, damage numbers, executions, screen flash
-  and camera shake.
+  shield hits, burn/slow/mark motes, damage numbers, hit marker on your own
+  strikes, executions, screen flash and camera shake.
 - **HUD** — health, stamina, ultimate charge, cooldowns, heavy strike, execution
-  prompt, combo meter, status effects, kills, place, timer, leader, storm line,
-  radar, target bracket, kill feed, streak banners, full scoreboard, death
+  prompt, combo meter, status effects, kills, place, timer, leader, storm line
+  with the distance to the safe zone, shrine timer on the radar, target
+  bracket, kill feed, streak banners, full scoreboard, death
   screen with killer name, respawn countdown, spectate camera and result screen
   with XP and coin reward.
 - **Preferences** — sound level, camera shake, floating damage numbers and the

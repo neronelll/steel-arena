@@ -16,6 +16,7 @@ local hooks = {
 	shake = function(_power: number) end,
 	flash = function(_power: number, _color: Color3?) end,
 	storm = function(_active: boolean) end,
+	hit = function(_heavy: boolean) end,
 }
 local localCharacter: any = nil
 local profile = nil
@@ -266,6 +267,7 @@ function Effects.init(remote: RemoteEvent, effectHooks: { [string]: any }?)
 		hooks.shake = effectHooks.shake or hooks.shake
 		hooks.flash = effectHooks.flash or hooks.flash
 		hooks.storm = effectHooks.storm or hooks.storm
+		hooks.hit = effectHooks.hit or hooks.hit
 	end
 	local folder = Workspace:FindFirstChild("FX")
 	if not folder then
@@ -339,6 +341,9 @@ function Effects.play(kind: string, data)
 			damageNumber(pos, data.amount, color, heavy)
 		elseif showNumbers and data.absorbed and data.absorbed > 0 then
 			floatText(pos, "-" .. tostring(data.absorbed), Color3.fromRGB(150, 205, 255), 16)
+		end
+		if data.attacker ~= nil and data.attacker == localCharacter then
+			hooks.hit(heavy)
 		end
 		if data.victim == localCharacter then
 			hooks.flash(1, color)
