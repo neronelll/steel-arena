@@ -16,6 +16,11 @@ local Progress = require(script.Parent.Progress)
 local Powerups = require(script.Parent.Powerups)
 local Storm = require(script.Parent.Storm)
 local Shrine = require(script.Parent.Shrine)
+local AntiCheat = require(script.Parent.AntiCheat)
+local Quests = require(script.Parent.Quests)
+local Stats = require(script.Parent.Stats)
+local Weather = require(script.Parent.Weather)
+local ArenaEvents = require(script.Parent.ArenaEvents)
 
 Players.CharacterAutoLoads = false
 
@@ -66,6 +71,10 @@ Progress.init(remotes.Profile)
 Storm.init(remotes.Effect, state)
 Powerups.init(remotes.Effect, remotes.MatchEvent)
 Shrine.init(remotes.Effect, remotes.MatchEvent, state)
+Quests.init(remotes.Profile)
+Stats.init(remotes.MatchEvent)
+Weather.init(remotes.Effect, remotes.MatchEvent, state)
+AntiCheat.init()
 
 Arena.startHazards(function(pos, radius, damage)
 	Combat.areaDamage(nil, pos, radius, damage, 0, 8, "environment")
@@ -73,6 +82,7 @@ Arena.startHazards(function(pos, radius, damage)
 end)
 
 Match.init(remoteFolder, state, "normal")
+ArenaEvents.init(remotes.MatchEvent, remotes.Effect, Match.getMutator)
 
 local allowed = {
 	attack = true,
@@ -89,6 +99,9 @@ remotes.Action.OnServerEvent:Connect(function(player: Player, action)
 	if typeof(action) ~= "string" or not allowed[action] then
 		return
 	end
+	if not AntiCheat.allow(player, "action") then
+		return
+	end
 	local character = player.Character
 	local st = Characters.get(character)
 	if not st or st.player ~= player or not st.alive then
@@ -98,11 +111,17 @@ remotes.Action.OnServerEvent:Connect(function(player: Player, action)
 end)
 
 remotes.Loadout.OnServerEvent:Connect(function(player: Player, data)
+	if not AntiCheat.allow(player, "loadout") then
+		return
+	end
 	Match.applyLoadout(player, data)
 end)
 
 remotes.Shop.OnServerEvent:Connect(function(player: Player, data)
 	if typeof(data) ~= "table" or typeof(data.action) ~= "string" then
+		return
+	end
+	if not AntiCheat.allow(player, "shop") then
 		return
 	end
 	if data.action == "profile" then

@@ -9,6 +9,8 @@ local TweenService = game:GetService("TweenService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Characters = require(script.Parent.Characters)
+local Stats = require(script.Parent.Stats)
+local Quests = require(script.Parent.Quests)
 
 local Shrine = {}
 
@@ -94,6 +96,8 @@ local function grant(st)
 		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + Config.Shrine.Heal)
 	end
 	Characters.sync(st)
+	Stats.addShrine(st)
+	Quests.addFor(st, "shrines", 1)
 	if effectRemote then
 		effectRemote:FireAllClients("powerup", { pos = position, kind = "ult", color = Config.Colors.Gold })
 		effectRemote:FireAllClients("ring", { pos = position, radius = Config.Shrine.Radius, color = Config.Colors.Gold })

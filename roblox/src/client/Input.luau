@@ -13,6 +13,8 @@ local Scoreboard = require(script.Parent.Scoreboard)
 local ShopUI = require(script.Parent.ShopUI)
 local SettingsUI = require(script.Parent.SettingsUI)
 local HelpUI = require(script.Parent.HelpUI)
+local QuestUI = require(script.Parent.QuestUI)
+local AchievementsUI = require(script.Parent.AchievementsUI)
 local CameraRig = require(script.Parent.CameraRig)
 
 local Input = {}
@@ -97,6 +99,18 @@ function Input.init(remotes)
 			if key == Enum.KeyCode.P then
 				if not processed then
 					SettingsUI.toggle()
+				end
+				return
+			end
+			if key == Enum.KeyCode.K then
+				if not processed then
+					QuestUI.toggle()
+				end
+				return
+			end
+			if key == Enum.KeyCode.L then
+				if not processed then
+					AchievementsUI.toggle()
 				end
 				return
 			end

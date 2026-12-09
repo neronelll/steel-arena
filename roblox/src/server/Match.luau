@@ -17,6 +17,10 @@ local Storm = require(script.Parent.Storm)
 local Streaks = require(script.Parent.Streaks)
 local Arena = script.Parent:FindFirstChild("Arena") and require(script.Parent.Arena) or nil
 local Shrine = script.Parent:FindFirstChild("Shrine") and require(script.Parent.Shrine) or nil
+local ArenaEvents = script.Parent:FindFirstChild("ArenaEvents") and require(script.Parent.ArenaEvents) or nil
+local Quests = require(script.Parent.Quests)
+local Stats = require(script.Parent.Stats)
+local Champions = require(script.Parent.Champions)
 
 local Match = {}
 
@@ -162,6 +166,9 @@ local function awardPlayers(results)
 				deaths = st.deaths,
 				damage = st.damage,
 			}, place, #results, won)
+			if won and st then
+				Quests.addFor(st, "wins", 1)
+			end
 			Progress.award(player, xp, coins, {
 				matches = 1,
 				kills = st.kills,
@@ -213,6 +220,7 @@ function Match.handleKill(killerSt, victimSt)
 		if streak > 0 and streak % Config.Combat.StreakStep == 0 and streak >= Config.Combat.StreakStep then
 			broadcast("streak", { name = killerSt.name, streak = streak, color = killerSt.stats.build.color })
 		end
+		Quests.addFor(killerSt, "kills", 1)
 		local reward = Streaks.onKill(killerSt)
 		if reward then
 			broadcast("notice", { text = killerSt.name .. " · " .. reward })
@@ -274,6 +282,17 @@ function Match.endRound(winnerName: string?)
 	remaining = 0
 	announceState()
 	awardPlayers(results)
+	Champions.process(results)
+	local headline = Champions.headline()
+	if headline then
+		broadcast("notice", { text = headline, color = Config.Colors.Gold })
+	end
+	broadcast("champions", { records = Champions.snapshot() })
+	Stats.publish()
+	Stats.finishRound()
+	if ArenaEvents then
+		ArenaEvents.setActive(false)
+	end
 	broadcast("roundEnd", {
 		winner = winner,
 		results = results,
@@ -332,6 +351,11 @@ function Match.resetRound()
 	Bots.setActive(true)
 	Powerups.reset()
 	Powerups.setActive(true)
+	Stats.beginRound()
+	if ArenaEvents then
+		ArenaEvents.setActive(true)
+		ArenaEvents.reset()
+	end
 	if Shrine then
 		Shrine.setActive(true)
 		Shrine.reset()
@@ -461,6 +485,7 @@ function Match.init(remoteFolder, stateFolder: Folder, startDifficulty: string)
 	pickMutator()
 	applyMutator()
 	Storm.startRound()
+	Stats.beginRound()
 	spawnBotSet()
 	announceState()
 	updateLeader()

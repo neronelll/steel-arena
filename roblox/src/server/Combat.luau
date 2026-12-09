@@ -9,6 +9,8 @@ local Config = require(Shared.Config)
 local TargetUtil = require(Shared.TargetUtil)
 local Characters = require(script.Parent.Characters)
 local Arena = script.Parent:FindFirstChild("Arena") and require(script.Parent.Arena) or nil
+local Stats = require(script.Parent.Stats)
+local Quests = require(script.Parent.Quests)
 
 local Combat = {}
 
@@ -188,6 +190,8 @@ function Combat.damage(victimSt, amount: number, attackerSt, push: number, postu
 		attackerSt.actionUntil = 0
 		Characters.setAction(attackerSt, "", 0)
 					victimSt.stamina = math.min(Config.Stamina.Max, victimSt.stamina + 18)
+			Stats.addParry(victimSt)
+			Quests.addFor(victimSt, "parries", 1)
 			fx("parry", { pos = victimRoot.Position + Vector3.new(0, 2, 0), color = victimSt.stats.build.color })
 		fx("sound", { id = "parry", pos = victimRoot.Position })
 		Characters.sync(victimSt)
@@ -240,6 +244,9 @@ function Combat.damage(victimSt, amount: number, attackerSt, push: number, postu
 	end
 
 	if attackerSt then
+		Stats.addDamage(attackerSt, damage + absorbed)
+		Stats.takeDamage(victimSt, damage + absorbed)
+		Quests.addFor(attackerSt, "damage", damage + absorbed)
 		attackerSt.damage += damage + absorbed
 		attackerSt.ult = math.min(Config.Combat.UltMax, attackerSt.ult + Config.Combat.UltPerHit)
 		if t - attackerSt.lastComboAt <= Config.Combat.ComboWindow then
@@ -248,6 +255,7 @@ function Combat.damage(victimSt, amount: number, attackerSt, push: number, postu
 			attackerSt.combo = 1
 		end
 		attackerSt.lastComboAt = t
+		Stats.addCombo(attackerSt, attackerSt.combo)
 		victimSt.ult = math.min(Config.Combat.UltMax, victimSt.ult + Config.Combat.UltOnTakeHit)
 		victimSt.lastHitter = attackerSt
 		victimSt.lastHitAt = t
@@ -345,9 +353,11 @@ function Combat.kill(victimSt, killerSt)
 	victimSt.assistants = assistants
 
 	if killerSt and killerSt ~= victimSt then
+		Stats.addKill(killerSt)
 		killerSt.kills += 1
 		killerSt.streak = (killerSt.streak or 0) + 1
 		killerSt.bestStreak = math.max(killerSt.bestStreak or 0, killerSt.streak)
+		Stats.addDeath(victimSt)
 		killerSt.ult = math.min(Config.Combat.UltMax, killerSt.ult + Config.Combat.UltOnKill)
 		Characters.sync(killerSt)
 	end
@@ -543,6 +553,8 @@ function Combat.execute(st)
 			return
 		end
 		Combat.kill(best, st)
+		Stats.addExecute(st)
+		Quests.addFor(st, "executions", 1)
 		local humanoid = humanoidOf(st)
 		if humanoid then
 			humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + Config.Execute.Heal)

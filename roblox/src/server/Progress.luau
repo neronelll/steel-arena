@@ -11,6 +11,7 @@ local Config = require(Shared.Config)
 local Ranks = require(Shared.Ranks)
 local Cosmetics = require(Shared.Cosmetics)
 local Settings = require(Shared.Settings)
+local Quests = require(Shared.Quests)
 
 local Progress = {}
 
@@ -29,6 +30,7 @@ local function defaultProfile()
 		kill = "kill-ink",
 		pose = "pose-bow",
 		settings = Settings.normalized(nil),
+		quests = Quests.blank(),
 		stats = {
 			kills = 0,
 			deaths = 0,
@@ -57,6 +59,7 @@ local function normalized(raw)
 		return profile
 	end
 	profile.settings = Settings.normalized(raw.settings)
+	profile.quests = Quests.normalized(raw.quests)
 	profile.xp = math.max(0, math.floor(tonumber(raw.xp) or 0))
 	profile.coins = math.max(0, math.floor(tonumber(raw.coins) or 0))
 	if typeof(raw.stats) == "table" then
@@ -111,6 +114,7 @@ local function derived(profile)
 		kill = profile.kill,
 		pose = profile.pose,
 		settings = profile.settings,
+		quests = Quests.snapshot(profile.quests),
 		stats = profile.stats,
 	}
 end

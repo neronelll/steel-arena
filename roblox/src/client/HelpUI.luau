@@ -25,6 +25,8 @@ local LINES = {
 	{ "ПРЫЖОК", "F · кнопка ПРЫЖОК. Перепрыгивает низкие стены." },
 	{ "СПЕКТАТОР", "V или C. Переключение по павшим бойцам." },
 	{ "ТАБЛО", "Tab · кнопка ТАБЛО. Счёт и серии." },
+	{ "ЗАДАНИЯ", "K. Цели и награды за прогресс." },
+	{ "ДОСТИЖЕНИЯ", "L. Значки за всю историю профиля." },
 	{ "МАГАЗИН", "B. Косметика, следы и эффекты за монеты." },
 	{ "НАСТРОЙКИ", "P · кнопка НАСТР. Звук, тряска, радар." },
 	{ "ПОМОЩЬ", "H. Открывает эту страницу." },
@@ -94,7 +96,7 @@ local function build()
 
 	local panel = make("Frame", {
 		Name = "Panel",
-		Size = UDim2.fromOffset(640, 430),
+		Size = UDim2.fromOffset(660, 520),
 		Position = UDim2.fromScale(0.5, 0.5),
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundColor3 = Color3.fromRGB(12, 13, 18),
@@ -109,13 +111,13 @@ local function build()
 	title.TextXAlignment = Enum.TextXAlignment.Center
 
 	local left = make("Frame", {
-		Size = UDim2.new(0.5, -20, 1, -90),
+		Size = UDim2.new(0.5, -20, 1, -92),
 		Position = UDim2.fromOffset(16, 52),
 		BackgroundTransparency = 1,
 		Parent = panel,
 	}, panel)
 	local right = make("Frame", {
-		Size = UDim2.new(0.5, -20, 1, -90),
+		Size = UDim2.new(0.5, -20, 1, -92),
 		Position = UDim2.new(0.5, 4, 0, 52),
 		BackgroundTransparency = 1,
 		Parent = panel,
@@ -125,7 +127,7 @@ local function build()
 	for _, line in LINES do
 		label(left, line[1], UDim2.new(1, 0, 0, 14), UDim2.fromOffset(0, y), 11, Color3.fromRGB(232, 201, 138))
 		label(left, line[2], UDim2.new(1, 0, 0, 18), UDim2.fromOffset(0, y + 14), 10, Color3.fromRGB(196, 192, 184))
-		y += 30
+		y += 27
 	end
 
 	label(right, "ПРАВИЛА РАУНДА", UDim2.new(1, 0, 0, 16), UDim2.fromOffset(0, 0), 12, Color3.fromRGB(232, 201, 138))

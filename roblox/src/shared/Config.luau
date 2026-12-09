@@ -193,6 +193,12 @@ Config.Streaks = {
 	FullShield = 50,
 }
 
+-- Random arena events (Server/ArenaEvents.luau).
+Config.ArenaEvents = {
+	HealAmount = 18,
+	QuakePush = 26,
+}
+
 -- Center shrine: stand inside the sigil to charge the ultimate.
 Config.ShrinePosition = Vector3.new(0, 0, 0)
 

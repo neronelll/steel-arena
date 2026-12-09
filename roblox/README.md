@@ -76,6 +76,23 @@ Then open `SteelArena.rbxlx` in Studio.
   scoreboard, death
   screen with killer name, respawn countdown, spectate camera and result screen
   with XP and coin reward.
+- **Quests** — six goals (kills, wins, perfect dodges, executions, shrine holds
+  and total damage). Rewards arrive the moment a goal closes and are saved in
+  the profile. Open the panel with `K`.
+- **Round stats** — after each round the player sees their own damage, taken
+  damage, parries, executions, shrine holds and best combo, plus a grade from
+  D to S.
+- **Weather** — the server cycles clear night, ash wind, cold rain, embers and
+  mist. The client draws one reusable particle emitter, so the cost stays low.
+- **Arena events** — a random event every 60–85 seconds: supply refresh, faster
+  flame vents, aggressive bots, a group heal or a shake that pushes fighters.
+- **Achievements** — eight lifetime badges (first kill, ten kills, a hundred
+  kills, veteran, first win, ten wins, five-kill streak and level 10). They read
+  saved stats, so nothing extra is stored. Open the panel with `L`.
+- **Records** — a session hall of fame for kills, damage, streak and parries.
+  The best new record is announced at the end of the round.
+- **Onboarding and markers** — a short first-match tutorial, on-screen markers
+  for the shrine and the storm edge, and stacked notices for events.
 - **Preferences** — sound level, camera shake, floating damage numbers and the
   radar can be changed in the settings panel (`P`). Values are saved in the
   profile.
@@ -101,16 +118,22 @@ Then open `SteelArena.rbxlx` in Studio.
 | Spectate next / previous | V / C | — | — |
 | Settings | P | — | НАСТР |
 | Help | H | — | ПОМОЩЬ |
+| Quests | K | — | — |
+| Achievements | L | — | — |
 
 ## Code map
 
 ```
-src/shared/       Config, Builds, TargetUtil, Ranks, Cosmetics, Settings
+src/shared/       Config, Builds, TargetUtil, Ranks, Cosmetics, Settings,
+                  Quests
 src/server/       Main, Arena, CharacterFactory, Characters, Combat,
-                  Bots, Match, Powerups, Storm, Streaks, Shrine, Progress
+                  Bots, Match, Powerups, Storm, Streaks, Shrine, Progress,
+                  Quests, Stats, Champions, Weather, ArenaEvents, AntiCheat
+src/shared/       Achievements
 src/client/       Main, CameraRig, Animator, Effects, Hud, LoadoutUI,
                   Input, KillFeed, Scoreboard, ShopUI, SettingsUI, HelpUI,
-                  SoundKit
+                  QuestUI, AchievementsUI, StatsUI, Notifications, Compass,
+                  Tutorial, WeatherFX, SoundKit
 ```
 
 - `Config.luau` — arena size, spawns, hazards, storm, pickups, mutators and tuning.
@@ -129,6 +152,15 @@ src/client/       Main, CameraRig, Animator, Effects, Hud, LoadoutUI,
 - `Shrine.luau` — center sigil objective and its recharge timer.
 - `Settings.luau` — preferences, limits and the player attributes that read them.
 - `SettingsUI.luau` / `HelpUI.luau` — preferences and controls panels.
+- `Quests.luau` (shared and server) — quest list, progress and rewards.
+- `QuestUI.luau` — quest panel with progress bars.
+- `Stats.luau` / `StatsUI.luau` — per-round numbers and the summary panel.
+- `Champions.luau` — session records and the round headline.
+- `Weather.luau` / `WeatherFX.luau` — weather cycle and its particles.
+- `ArenaEvents.luau` — random arena events with safe restore.
+- `AntiCheat.luau` — request gate and teleport guard.
+- `Notifications.luau` / `Compass.luau` — stacked notices and objective markers.
+- `Tutorial.luau` — first-match steps.
 - `Progress.luau` — DataStore profiles, leaderstats, purchases and equips.
 - `Effects.luau` / `Animator.luau` — client VFX and procedural animation.
 - `KillFeed.luau` / `Scoreboard.luau` / `ShopUI.luau` — match and shop UI.
@@ -144,4 +176,6 @@ src/client/       Main, CameraRig, Animator, Effects, Hud, LoadoutUI,
   sends actions and shop requests.
 - Progress uses the `SteelArenaProfiles_v2` DataStore with pcall guards. Enable
   **Studio Access to API Services** to test saving in Studio.
-- `rojo sourcemap` + `luau-lsp analyze` pass with the Roblox API definitions.
+- `rojo sourcemap` + `luau-lsp analyze` pass with the Roblox API definitions
+  (zero type errors). `AGENTS.md` at the repository root lists the conventions
+  and the manual test checklist.

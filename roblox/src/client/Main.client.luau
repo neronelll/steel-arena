@@ -25,6 +25,13 @@ local ShopUI = require(script.Parent.ShopUI)
 local SettingsUI = require(script.Parent.SettingsUI)
 local HelpUI = require(script.Parent.HelpUI)
 local SoundKit = require(script.Parent.SoundKit)
+local QuestUI = require(script.Parent.QuestUI)
+local AchievementsUI = require(script.Parent.AchievementsUI)
+local StatsUI = require(script.Parent.StatsUI)
+local Notifications = require(script.Parent.Notifications)
+local Compass = require(script.Parent.Compass)
+local WeatherFX = require(script.Parent.WeatherFX)
+local Tutorial = require(script.Parent.Tutorial)
 
 CameraRig.init()
 Hud.init(player, state, remotes)
@@ -76,6 +83,13 @@ SettingsUI.init(remotes)
 HelpUI.init()
 SettingsUI.onApply = applyPreferences
 applyPreferences(SettingsUI.get())
+QuestUI.init()
+AchievementsUI.init()
+StatsUI.init(remotes)
+Notifications.init()
+Compass.init()
+Tutorial.init()
+WeatherFX.init(remotes.Effect)
 
 Hud.onOpenSelect = function()
 	LoadoutUI.show()
@@ -121,6 +135,7 @@ local function bindCharacter(attempt: number?)
 	end
 	Hud.bindCharacter(character)
 	CameraRig.follow(character)
+	Tutorial.start()
 	Effects.setLocalCharacter(character)
 	LoadoutUI.hide()
 
@@ -162,6 +177,8 @@ local function applyProfile(data)
 	Effects.setProfile(data)
 	LoadoutUI.setProfile(data)
 	SettingsUI.setProfile(data)
+	QuestUI.setProfile(data)
+	AchievementsUI.setProfile(data)
 end
 
 remotes.Profile.OnClientEvent:Connect(function(kind, data)
@@ -172,6 +189,18 @@ remotes.Profile.OnClientEvent:Connect(function(kind, data)
 	if kind == "levelUp" and typeof(data) == "table" then
 		Hud.notice(string.format("НОВЫЙ УРОВЕНЬ %d · %s", data.level or 1, data.title or ""))
 		SoundKit.click()
+	elseif kind == "quest" and typeof(data) == "table" then
+		if typeof(data.quests) == "table" then
+			QuestUI.setQuests(data.quests)
+		end
+		for _, quest in data.finished or {} do
+			Notifications.push(string.format("ЗАДАНИЕ: %s · +%d ОП · +%d ◈",
+				tostring(quest.name), tonumber(quest.xp) or 0, tonumber(quest.coins) or 0),
+				Color3.fromRGB(190, 236, 190))
+		end
+		SoundKit.click()
+	elseif kind == "quests" and typeof(data) == "table" then
+		QuestUI.setQuests(data.quests)
 	end
 end)
 
@@ -199,7 +228,7 @@ remotes.MatchEvent.OnClientEvent:Connect(function(kind, data)
 		local top = data and data.results and data.results[1]
 		SoundKit.round(top ~= nil and top.name == player.DisplayName)
 	elseif kind == "notice" then
-		Hud.notice((data and data.text) or "")
+		Notifications.push((data and data.text) or "", data and data.color)
 	elseif kind == "kill" then
 		KillFeed.add(data)
 	elseif kind == "streak" then
@@ -209,7 +238,7 @@ remotes.MatchEvent.OnClientEvent:Connect(function(kind, data)
 	elseif kind == "reward" then
 		Hud.setReward(data)
 	elseif kind == "suddenDeath" then
-		Hud.notice((data and data.note) or "Арена сжимается")
+		Notifications.push((data and data.note) or "Арена сжимается", Color3.fromRGB(196, 150, 255))
 		if data and (data.seconds or 0) <= 0 then
 			SoundKit.setStorm(true)
 		end
