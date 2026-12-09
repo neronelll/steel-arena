@@ -118,6 +118,7 @@ Config.Progression = {
 	XpWin = 110,
 	XpPlaceStep = 9,
 	CoinsKill = 6,
+	CoinsAssist = 2,
 	CoinsWin = 55,
 	CoinsPlace = 8,
 	MaxLevel = 60,

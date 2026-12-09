@@ -190,7 +190,7 @@ function Match.handleKill(killerSt, victimSt)
 				helper.ult = math.min(Config.Combat.UltMax, helper.ult + Config.Assist.Ult)
 				Characters.sync(helper)
 				if helper.player then
-					Progress.award(helper.player, Config.Progression.XpAssist, 0, nil)
+					Progress.award(helper.player, Config.Progression.XpAssist, Config.Progression.CoinsAssist, nil)
 					remotes.MatchEvent:FireClient(helper.player, "notice", {
 						text = string.format("ПОМОЩЬ · +%d ОПЫТА · +%d УЛЬТЫ", Config.Progression.XpAssist, Config.Assist.Ult),
 					})

@@ -5,6 +5,9 @@ local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
 
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Builds = require(Shared.Builds)
+
 local Scoreboard = {}
 
 local player = Players.LocalPlayer
@@ -37,6 +40,13 @@ local function buildRow(index: number): Frame
 		Parent = list,
 	}, list)
 	make("UICorner", { CornerRadius = UDim.new(0, 5) }, row)
+	make("Frame", {
+		Name = "Stripe",
+		Size = UDim2.fromOffset(3, 30),
+		BackgroundColor3 = Color3.fromRGB(232, 201, 138),
+		BorderSizePixel = 0,
+		Parent = row,
+	}, row)
 	local labels = {}
 	local widths = { 34, 190, 58, 58, 66, 60 }
 	local offset = 0
@@ -121,6 +131,11 @@ local function refresh()
 			labels[2].Text = (entry.isLocal and "▸ " or "") .. entry.name
 			labels[2].TextColor3 = entry.isLocal and Color3.fromRGB(255, 236, 190) or Color3.fromRGB(232, 230, 222)
 		end
+		local stripe = row:FindFirstChild("Stripe")
+		if stripe and stripe:IsA("Frame") then
+			local build = Builds.get(entry.buildId)
+			stripe.BackgroundColor3 = build and build.color or Color3.fromRGB(232, 201, 138)
+		end
 		if labels[3] then
 			labels[3].Text = tostring(entry.kills)
 			labels[3].TextColor3 = Color3.fromRGB(255, 214, 150)
@@ -145,7 +160,8 @@ local function refresh()
 		local mutator = state:GetAttribute("MutatorName") or "—"
 		local storm = state:GetAttribute("StormActive") and "Зона сжатия" or "Зона стабильна"
 		local round = state:GetAttribute("Round") or 1
-		footer.Text = string.format("Раунд %d · %s · %s", round, mutator, storm)
+		local shrine = state:GetAttribute("ShrineReady") == true and "Святилище готово" or "Святилище заряжается"
+		footer.Text = string.format("Раунд %d · %s · %s · %s", round, mutator, storm, shrine)
 	end
 	title.Text = string.format("ТАБЛО · %d БОЙЦОВ", #entries)
 end
