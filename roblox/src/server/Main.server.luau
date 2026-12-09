@@ -2,10 +2,12 @@
 -- STEEL ARENA / Roblox. Server bootstrap.
 
 local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local CombatVfx = require(Shared.CombatVfx)
 
 local Arena = require(script.Parent.Arena)
 local Characters = require(script.Parent.Characters)
@@ -76,11 +78,22 @@ Stats.init(remotes.MatchEvent)
 Weather.init(remotes.Effect, remotes.MatchEvent, state)
 AntiCheat.init()
 
-Arena.startHazards(function(pos, radius, damage)
+Arena.startHazards(function(pos, radius, damage, first)
+	if not Match.isActive() then
+		return
+	end
 	Combat.areaDamage(nil, pos, radius, damage, 0, 8, "environment")
-	remotes.Effect:FireAllClients("vent", { pos = pos })
+	remotes.Effect:FireAllClients("vent", { pos = pos, radius = radius, first = first })
+end, function(pos, radius, duration)
+	if not Match.isActive() then
+		return
+	end
+	local data = CombatVfx.makeWarning("circle", pos, Workspace:GetServerTimeNow(), duration, nil)
+	data.radius = radius
+	remotes.Effect:FireAllClients("telegraph", data)
 end)
 
+Combat.isRoundActive = Match.isActive
 Match.init(remoteFolder, state, "normal")
 ArenaEvents.init(remotes.MatchEvent, remotes.Effect, Match.getMutator)
 

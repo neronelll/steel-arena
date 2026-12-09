@@ -6,6 +6,8 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Players = game:GetService("Players")
 
+local VfxPreview = require(script.Parent.Vfx.Preview)
+
 local CameraRig = {}
 
 local camera = Workspace.CurrentCamera
@@ -66,7 +68,7 @@ function CameraRig.init()
 	end)
 
 	UserInputService.InputChanged:Connect(function(input, processed)
-		if processed then
+		if processed or VfxPreview.isOpen() then
 			return
 		end
 		if input.UserInputType == Enum.UserInputType.MouseWheel then

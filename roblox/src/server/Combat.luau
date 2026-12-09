@@ -6,6 +6,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 
 local Config = require(Shared.Config)
+local CombatVfx = require(Shared.CombatVfx)
 local TargetUtil = require(Shared.TargetUtil)
 local Characters = require(script.Parent.Characters)
 local Arena = script.Parent:FindFirstChild("Arena") and require(script.Parent.Arena) or nil
@@ -17,6 +18,7 @@ local Combat = {}
 local Effects: RemoteEvent
 Combat.onKill = nil
 Combat.damageMul = 1
+Combat.isRoundActive = function() return true end
 
 function Combat.init(effectRemote: RemoteEvent)
 	Effects = effectRemote
@@ -36,6 +38,26 @@ end
 local function fx(kind: string, data: { [string]: any })
 	if Effects then
 		Effects:FireAllClients(kind, data)
+	end
+end
+
+-- Later combo hits get their own warning shortly before the actual impact.
+local function warn(st, shape, position, delay, fields)
+	local lead = math.min(delay, 0.38)
+	local impactAt = Workspace:GetServerTimeNow() + delay
+	local data = CombatVfx.makeWarning(shape, position, impactAt - lead, lead, st.model)
+	for key, value in fields do
+		data[key] = value
+	end
+	local function show()
+		if Combat.isRoundActive() and st.alive and st.model.Parent then
+			fx("telegraph", data)
+		end
+	end
+	if delay > lead then
+		task.delay(delay - lead, show)
+	else
+		show()
 	end
 end
 
@@ -192,7 +214,7 @@ function Combat.damage(victimSt, amount: number, attackerSt, push: number, postu
 					victimSt.stamina = math.min(Config.Stamina.Max, victimSt.stamina + 18)
 			Stats.addParry(victimSt)
 			Quests.addFor(victimSt, "parries", 1)
-			fx("parry", { pos = victimRoot.Position + Vector3.new(0, 2, 0), color = victimSt.stats.build.color })
+			fx("parry", { pos = victimRoot.Position + Vector3.new(0, 2, 0), color = victimSt.stats.build.color, model = victimSt.model, attacker = attackerSt.model })
 		fx("sound", { id = "parry", pos = victimRoot.Position })
 		Characters.sync(victimSt)
 		return
@@ -416,6 +438,7 @@ function Combat.applyCone(st, reach: number, arc: number, damage: number, push: 
 			dir = look,
 			size = math.clamp(reach, 4, 12),
 			kind = st.stats.build.style,
+			build = st.stats.build.id,
 			ranged = reach > 12,
 			from = root.Position + Vector3.new(0, 2, 0),
 			to = endPoint,
@@ -424,7 +447,14 @@ function Combat.applyCone(st, reach: number, arc: number, damage: number, push: 
 		})
 		fx("sound", { id = "swing", pos = origin })
 	elseif kind == "tech" then
-		fx("aoe", { pos = endPoint, radius = math.min(reach * 0.6, 8), color = color, kind = st.stats.build.id })
+		if st.stats.build.id == "specter" then
+			fx("specterImpact", {
+				pos = origin + look * math.min(reach * 0.55, 10) + Vector3.new(0, 1.7, 0),
+				color = color, dir = look, size = math.min(reach, 18), model = st.model,
+			})
+		else
+			fx("aoe", { pos = endPoint, radius = math.min(reach * 0.6, 8), color = color, kind = st.stats.build.id, model = st.model })
+		end
 		fx("sound", { id = "tech", pos = origin })
 	end
 end
@@ -471,7 +501,7 @@ function Combat.attack(st)
 	local reach = spec.reach * st.stats.reachMul
 	for i = 1, spec.hits do
 		task.delay(spec.first + (i - 1) * spec.gap, function()
-			if st.alive and rootOf(st) then
+			if Combat.isRoundActive() and st.alive and rootOf(st) then
 				Combat.applyCone(st, reach, spec.arc, spec.damage, spec.push, spec.posture, "attack", build.status)
 			end
 		end)
@@ -495,19 +525,27 @@ function Combat.heavy(st)
 	local spec = build.attack
 	local duration = spec.duration + Config.Heavy.Windup
 	Characters.setAction(st, "heavy", duration)
-	fx("charge", { pos = rootOf(st) and rootOf(st).Position or Vector3.new(), color = build.color, model = st.model })
-	task.delay(Config.Heavy.Windup + 0.1, function()
-		if not (st.alive and rootOf(st)) then
+	local root = rootOf(st)
+	local windup = Config.Heavy.Windup + 0.1
+	local reach = spec.reach * st.stats.reachMul * Config.Heavy.ReachMul
+	if root then
+		fx("charge", { pos = root.Position, color = build.color, model = st.model })
+		warn(st, "sector", root.Position, windup, {
+			dir = st.aim or root.CFrame.LookVector,
+			radius = reach, angle = spec.arc, follow = true,
+		})
+	end
+	task.delay(windup, function()
+		if not (Combat.isRoundActive() and st.alive and rootOf(st)) then
 			return
 		end
-		local reach = spec.reach * st.stats.reachMul * Config.Heavy.ReachMul
 		Combat.applyCone(st, reach, spec.arc, spec.damage * Config.Heavy.DamageMul, spec.push + 3, spec.posture * Config.Heavy.PostureMul, "heavy", build.status)
 	end)
 end
 
 -- Executes a staggered or low-health enemy in front of the fighter.
 function Combat.execute(st)
-	if not st.alive then
+	if not Combat.isRoundActive() or not st.alive then
 		return
 	end
 	local root = rootOf(st)
@@ -549,7 +587,7 @@ function Combat.execute(st)
 	})
 	fx("sound", { id = "execute", pos = root.Position })
 	task.delay(0.32, function()
-		if not st.alive or not best.alive then
+		if not Combat.isRoundActive() or not st.alive or not best.alive then
 			return
 		end
 		Combat.kill(best, st)
@@ -612,10 +650,12 @@ local function kunaiVolley(st, spec, reach, kind)
 		to = endPoint,
 		color = st.stats.build.color,
 		kind = st.stats.build.shape,
+		build = st.stats.build.id,
+		model = st.model,
 	})
 	for i = 1, spec.hits do
 		task.delay(spec.first + (i - 1) * spec.gap, function()
-			if st.alive and rootOf(st) then
+			if Combat.isRoundActive() and st.alive and rootOf(st) then
 				for model, other in Characters.all() do
 					if other ~= st and other.alive and model.Parent then
 						local otherRoot = TargetUtil.root(model)
@@ -677,18 +717,20 @@ function Combat.technique(st)
 		local root = rootOf(st)
 		if root then
 			center = root.Position + (st.aim or root.CFrame.LookVector) * 4.2
+			warn(st, "circle", center, spec.first, { radius = CombatVfx.Radius.EmberTechnique })
 		end
 	end
 
 	for i = 1, spec.hits do
 		task.delay(spec.first + (i - 1) * spec.gap, function()
-			if not (st.alive and rootOf(st)) then
+			if not (Combat.isRoundActive() and st.alive and rootOf(st)) then
 				return
 			end
 			if build.id == "ember" and center then
-				Combat.areaDamage(st, center, 6.2, spec.damage, spec.push, spec.posture, "tech")
-				Combat.applyStatusInRadius(center, 6.2, "burn", st)
-				fx("aoe", { pos = center, radius = 6.2, color = build.color, kind = "ember" })
+				local radius = CombatVfx.Radius.EmberTechnique
+				Combat.areaDamage(st, center, radius, spec.damage, spec.push, spec.posture, "tech")
+				Combat.applyStatusInRadius(center, radius, "burn", st)
+				fx("aoe", { pos = center, radius = radius, color = build.color, kind = "ember" })
 			else
 				Combat.applyCone(st, reach, spec.arc, spec.damage, spec.push, spec.posture, "tech", build.status)
 			end
@@ -722,7 +764,6 @@ function Combat.ultimate(st)
 	local reach = spec.reach * st.stats.reachMul
 	Characters.setAction(st, "ult", spec.duration)
 	fx("ult", { pos = rootOf(st) and rootOf(st).Position or Vector3.new(), color = build.color, kind = build.id, model = st.model })
-	fx("sound", { id = "ult", pos = rootOf(st) and rootOf(st).Position or Vector3.new() })
 
 	local target = TargetUtil.findTarget(st.model, math.max(40, reach + 14))
 	if target then
@@ -737,13 +778,15 @@ function Combat.ultimate(st)
 
 	if build.id == "ember" then
 		local center = targetRoot and targetRoot.Position or (root.Position + look * 10)
+		local radius = CombatVfx.Radius.EmberUltimate
+		warn(st, "circle", center, spec.first, { radius = radius })
 		task.delay(spec.first, function()
-			if not st.alive then
+			if not Combat.isRoundActive() or not st.alive then
 				return
 			end
-			fx("pillar", { pos = center, radius = 8.5, color = build.color })
-			Combat.areaDamage(st, center, 8.5, spec.damage, spec.push, spec.posture, "ult")
-			Combat.applyStatusInRadius(center, 8.5, "burn", st)
+			fx("pillar", { pos = center, radius = radius, color = build.color, model = st.model })
+			Combat.areaDamage(st, center, radius, spec.damage, spec.push, spec.posture, "ult")
+			Combat.applyStatusInRadius(center, radius, "burn", st)
 			if Arena then
 				local explosions = Arena.damageBarrels(center, 7, 50)
 				for _, pos in explosions do
@@ -761,24 +804,20 @@ function Combat.ultimate(st)
 		if hit then
 			to = hit.Position
 		end
-		fx("beam", { from = from, to = to, color = build.color })
+		local halfWidth = CombatVfx.JadeHalfWidth
+		warn(st, "line", from, spec.first, { to = to, halfWidth = halfWidth })
 		task.delay(spec.first, function()
-			if not st.alive then
+			if not Combat.isRoundActive() or not st.alive then
 				return
 			end
+			fx("beam", { pos = from, from = from, to = to, color = build.color, model = st.model })
 			for model, other in Characters.all() do
 				if other ~= st and other.alive and model.Parent then
 					local otherRoot = TargetUtil.root(model)
-					if otherRoot then
-						local rel = otherRoot.Position - from
-						local flat = Vector3.new(rel.X, 0, rel.Z)
-						local along = flat:Dot(Vector3.new(look.X, 0, look.Z))
-						local perp = (flat - Vector3.new(look.X, 0, look.Z) * along).Magnitude
-						if along >= 0 and along <= reach and perp <= 2.8 then
-							Combat.damage(other, spec.damage, st, spec.push, spec.posture, "ult", otherRoot.Position + Vector3.new(0, 2, 0), {
-								status = "slow",
-							})
-						end
+					if otherRoot and CombatVfx.lineContains(from, to, otherRoot.Position, halfWidth) then
+						Combat.damage(other, spec.damage, st, spec.push, spec.posture, "ult", otherRoot.Position + Vector3.new(0, 2, 0), {
+							status = "slow",
+						})
 					end
 				end
 			end
@@ -786,51 +825,52 @@ function Combat.ultimate(st)
 	elseif build.id == "crescent" then
 		local center = root.Position
 		for i = 1, spec.hits do
-			task.delay(spec.first + (i - 1) * spec.gap, function()
-				if not st.alive then
+			local radius = CombatVfx.crescentRadius(i)
+			local delay = spec.first + (i - 1) * spec.gap
+			warn(st, "circle", center, delay, { radius = radius })
+			task.delay(delay, function()
+				if not Combat.isRoundActive() or not st.alive then
 					return
 				end
-				local radius = 6.5 + i * 2.1
-				fx("ring", { pos = center, radius = radius, color = build.color })
+				fx("ring", { pos = center, radius = radius, color = build.color, kind = "crescent", model = st.model })
 				Combat.areaDamage(st, center, radius, spec.damage, spec.push, spec.posture, "ult")
 			end)
 		end
 	elseif build.id == "shadow" then
 		local center = targetRoot and targetRoot.Position or (root.Position + look * 8)
+		local radius = CombatVfx.Radius.ShadowUltimate
 		for i = 1, spec.hits do
-			task.delay(spec.first + (i - 1) * spec.gap, function()
-				if not st.alive then
+			local delay = spec.first + (i - 1) * spec.gap
+			warn(st, "circle", center, delay, { radius = radius })
+			task.delay(delay, function()
+				if not Combat.isRoundActive() or not st.alive then
 					return
 				end
-				fx("slash", {
-					pos = center + Vector3.new(math.random(-3, 3), 2 + i, math.random(-3, 3)),
-					color = build.color,
-					dir = look,
-					size = 11,
-					kind = "shadow",
-					ranged = true,
+				fx("shadowImpact", {
+					pos = center, color = build.color, dir = look,
+					strike = i, radius = radius, kind = "shadow", model = st.model,
 				})
-				Combat.areaDamage(st, center, 8, spec.damage, spec.push, spec.posture, "ult")
+				Combat.areaDamage(st, center, radius, spec.damage, spec.push, spec.posture, "ult")
 			end)
 		end
-	else -- specter cross cut
+	else -- Specter cross cut
 		for i = 1, spec.hits do
-			task.delay(spec.first + (i - 1) * spec.gap, function()
-				if not st.alive then
+			local dir = CombatVfx.specterDirection(look, i)
+			local delay = spec.first + (i - 1) * spec.gap
+			warn(st, "sector", root.Position, delay, {
+				dir = dir, radius = reach, angle = CombatVfx.SpecterArc, follow = true,
+			})
+			task.delay(delay, function()
+				local currentRoot = rootOf(st)
+				if not Combat.isRoundActive() or not st.alive or not currentRoot then
 					return
 				end
-				local angle = (i - 2) * 0.55
-				local dir = CFrame.Angles(0, angle, 0) * look
 				st.aim = dir
-				fx("slash", {
-					pos = root.Position + dir * 8 + Vector3.new(0, 2.4, 0),
-					color = build.color,
-					dir = dir,
-					size = 15,
-					kind = "cross",
-					ranged = true,
+				fx("specterImpact", {
+					pos = currentRoot.Position + dir * math.min(reach * 0.55, 10) + Vector3.new(0, 2.4, 0),
+					color = build.color, dir = dir, size = math.min(reach, 18), model = st.model,
 				})
-				Combat.applyCone(st, reach, 0.75, spec.damage, spec.push, spec.posture, "ult", "mark")
+				Combat.applyCone(st, reach, CombatVfx.SpecterArc, spec.damage, spec.push, spec.posture, "ult", "mark")
 				st.aim = look
 			end)
 		end
@@ -845,7 +885,7 @@ function Combat.jump(st)
 end
 
 function Combat.act(st, action: string)
-	if not st or not st.alive then
+	if not Combat.isRoundActive() or not st or not st.alive then
 		return
 	end
 	local t = now()

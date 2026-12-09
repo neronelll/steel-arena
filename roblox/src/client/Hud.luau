@@ -152,7 +152,7 @@ local function buildRadar()
 	radarFrame = make("Frame", {
 		Name = "Radar",
 		Size = UDim2.fromOffset(156, 150),
-		Position = UDim2.new(1, -18, 0, 76),
+		Position = UDim2.new(1, -18, 0, 62),
 		AnchorPoint = Vector2.new(1, 0),
 		BackgroundColor3 = Color3.fromRGB(10, 11, 15),
 		BackgroundTransparency = 0.25,
@@ -268,9 +268,9 @@ local function buildTop()
 	timerText = textLabel(top, "03:00", UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 4), 24)
 	leaderText = textLabel(top, "ЛИДЕР: —", UDim2.new(1, 0, 0, 18), UDim2.fromOffset(0, 34), 10, Color3.fromRGB(214, 198, 160))
 	stormText = textLabel(top, "", UDim2.new(1, 0, 0, 18), UDim2.fromOffset(0, 56), 9, Color3.fromRGB(170, 150, 220))
-	killsText = textLabel(gui, "0 / 10", UDim2.fromOffset(110, 20), UDim2.fromOffset(18, 68), 14, Color3.fromRGB(232, 201, 138))
+	killsText = textLabel(gui, "0 / 10", UDim2.fromOffset(148, 20), UDim2.fromOffset(18, 84), 14, Color3.fromRGB(232, 201, 138))
 	killsText.TextXAlignment = Enum.TextXAlignment.Left
-	placeText = textLabel(gui, "МЕСТО 1/8", UDim2.fromOffset(120, 20), UDim2.fromOffset(18, 88), 11, Color3.fromRGB(180, 180, 172))
+	placeText = textLabel(gui, "МЕСТО 1/8", UDim2.fromOffset(132, 20), UDim2.fromOffset(170, 84), 11, Color3.fromRGB(180, 180, 172))
 	placeText.TextXAlignment = Enum.TextXAlignment.Left
 end
 
@@ -280,7 +280,7 @@ local function buildActions()
 	techButton = abilityButton("Tech", "ПРИЁМ", UDim2.fromOffset(70, 70), UDim2.new(1, -122, 1, -16), Color3.fromRGB(160, 210, 255))
 	ultButton = abilityButton("Ultimate", "УЛЬТА", UDim2.fromOffset(70, 70), UDim2.new(1, -122, 1, -96), Color3.fromRGB(232, 201, 138))
 	dashButton = abilityButton("Dash", "РЫВОК", UDim2.fromOffset(62, 62), UDim2.new(1, -16, 1, -124), Color3.fromRGB(196, 206, 226))
-	jumpButton = abilityButton("Jump", "ПРЫЖОК", UDim2.fromOffset(56, 56), UDim2.new(1, -92, 1, -124), Color3.fromRGB(176, 220, 190))
+	jumpButton = abilityButton("Jump", "ПРЫЖОК", UDim2.fromOffset(56, 56), UDim2.new(1, -200, 1, -166), Color3.fromRGB(176, 220, 190))
 	techLabel = techButton
 	ultLabel = ultButton
 	heavyButton = abilityButton("Heavy", "ТЯЖ", UDim2.fromOffset(62, 62), UDim2.new(1, -200, 1, -16), Color3.fromRGB(255, 196, 140))
@@ -369,7 +369,7 @@ local function buildActions()
 
 	local function fire(action: string)
 		return function()
-			if action == "attack" then
+			if action == "attack" or action == "heavy" or action == "execute" then
 				local target = character and TargetUtil.findTarget(character, 32)
 				if target then
 					local targetRoot = TargetUtil.root(target)

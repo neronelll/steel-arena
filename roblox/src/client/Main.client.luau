@@ -32,6 +32,8 @@ local Notifications = require(script.Parent.Notifications)
 local Compass = require(script.Parent.Compass)
 local WeatherFX = require(script.Parent.WeatherFX)
 local Tutorial = require(script.Parent.Tutorial)
+local VfxPreview = require(script.Parent.Vfx.Preview)
+local SurfaceTextures = require(script.Parent.Materials.SurfaceTextures)
 
 CameraRig.init()
 Hud.init(player, state, remotes)
@@ -75,14 +77,19 @@ local function applyPreferences(values)
 	if typeof(values) ~= "table" then
 		return
 	end
-	Effects.setOptions({ volume = values.volume, hitNumbers = values.hitNumbers })
+	Effects.setOptions(values)
+	SurfaceTextures.setEnabled(values.surfaceTextures ~= false)
 	SoundKit.setMasterVolume(tonumber(values.volume) or 0.8)
 end
 
 SettingsUI.init(remotes)
 HelpUI.init()
 SettingsUI.onApply = applyPreferences
+SettingsUI.onPreview = function()
+	VfxPreview.show(SettingsUI.get().vfxQuality)
+end
 applyPreferences(SettingsUI.get())
+SurfaceTextures.start()
 QuestUI.init()
 AchievementsUI.init()
 StatsUI.init(remotes)
@@ -123,6 +130,8 @@ local function applyMutator(mutator)
 	Lighting.FogStart = 120 / fog
 end
 
+local boundCharacter: Model?
+
 local function bindCharacter(attempt: number?)
 	local character = player.Character
 	if not character or not character.Parent then
@@ -133,6 +142,10 @@ local function bindCharacter(attempt: number?)
 		end
 		return
 	end
+	if character == boundCharacter then
+		return
+	end
+	boundCharacter = character
 	Hud.bindCharacter(character)
 	CameraRig.follow(character)
 	Tutorial.start()
@@ -143,6 +156,9 @@ local function bindCharacter(attempt: number?)
 	if humanoid then
 		humanoid.Died:Connect(function()
 			task.delay(1.0, function()
+				if player.Character ~= character then
+					return
+				end
 				local killerName = player:GetAttribute("LastKiller")
 				local fighters = Workspace:FindFirstChild("Fighters")
 				if fighters and killerName then
@@ -215,6 +231,13 @@ remotes.MatchEvent.OnClientEvent:Connect(function(kind, data)
 			task.wait(0.1)
 			bindCharacter()
 		end)
+	elseif kind == "loadoutQueued" then
+		if data.afterDeath then
+			LoadoutUI.hide()
+			Notifications.push("БИЛД СОХРАНЁН · ПРИМЕНИТСЯ ПОСЛЕ ВОЗРОЖДЕНИЯ")
+		else
+			LoadoutUI.setDeployStatus("Билд сохранён. Ожидай начала раунда")
+		end
 	elseif kind == "roundStart" then
 		Hud.hideResult()
 		applyMutator(data and data.mutator)
@@ -223,6 +246,7 @@ remotes.MatchEvent.OnClientEvent:Connect(function(kind, data)
 			Hud.notice(string.format("%s · %s", data.mutator.name, data.mutator.note))
 		end
 	elseif kind == "roundEnd" then
+		Effects.clearWarnings()
 		Hud.showResult(data or {})
 		SoundKit.setStorm(false)
 		local top = data and data.results and data.results[1]
@@ -252,14 +276,3 @@ remotes.Shop:FireServer({ action = "profile" })
 
 -- Show the selection screen while the server waits for a loadout.
 LoadoutUI.show()
-
--- First screen of the session: show the controls once.
-local helpShown = false
-local function showFirstHelp()
-	if helpShown then
-		return
-	end
-	helpShown = true
-	HelpUI.show()
-end
-task.delay(0.6, showFirstHelp)

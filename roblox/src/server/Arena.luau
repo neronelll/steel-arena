@@ -7,6 +7,7 @@ local Debris = game:GetService("Debris")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 
 local Config = require(Shared.Config)
+local TextureAssets = require(Shared.TextureAssets)
 
 local Arena = {}
 Arena.ventMul = 1
@@ -60,7 +61,7 @@ end
 local function fireParticles(parent: BasePart, size: number, color: Color3)
 	local fire = Instance.new("ParticleEmitter")
 	fire.Name = "Fire"
-	fire.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	fire.Texture = TextureAssets.sprite("ember_flake", "rbxasset://textures/particles/sparkles_main.dds")
 	fire.Color = ColorSequence.new(color, Color3.fromRGB(255, 92, 32))
 	fire.Size = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, size * 0.55),
@@ -79,7 +80,7 @@ local function fireParticles(parent: BasePart, size: number, color: Color3)
 	fire.Parent = parent
 	local smoke = Instance.new("ParticleEmitter")
 	smoke.Name = "Smoke"
-	smoke.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	smoke.Texture = TextureAssets.sprite("vent_smoke", "rbxasset://textures/particles/smoke_main.dds")
 	smoke.Color = ColorSequence.new(Color3.fromRGB(28, 26, 30))
 	smoke.Size = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, size * 0.6),
@@ -436,7 +437,7 @@ local function ashFall()
 	anchor.CanQuery = false
 	local ash = Instance.new("ParticleEmitter")
 	ash.Name = "Ash"
-	ash.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	ash.Texture = TextureAssets.sprite("ash_flake", "rbxasset://textures/particles/smoke_main.dds")
 	ash.Color = ColorSequence.new(Color3.fromRGB(150, 148, 156), Color3.fromRGB(92, 90, 100))
 	ash.Size = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 0.12),
@@ -653,19 +654,26 @@ function Arena.setVentMul(multiplier: number)
 	Arena.ventMul = math.clamp(multiplier or 1, 0.2, 4)
 end
 
-function Arena.startHazards(onDamage)
+function Arena.startHazards(onDamage, onWarn)
 	for index, vent in Arena.lastVentData or {} do
 		task.spawn(function()
 			task.wait(2 + index * 1.3)
 			while vent.grate.Parent do
 				vent.ring.Transparency = 0.35
 				vent.ring.Color = Color3.fromRGB(255, 96, 48)
-				task.wait(0.75)
+				local center = vent.pos + Vector3.new(0, 1, 0)
+				local radius = 6.5
+				local warningTime = 0.75
+				onWarn(center, radius, warningTime)
+				task.wait(warningTime)
+				if not vent.grate.Parent then
+					break
+				end
 				vent.ring.Transparency = 0
 				vent.fire.Rate = 120
 				vent.light.Brightness = 3
-				for _ = 1, 4 do
-					onDamage(vent.pos + Vector3.new(0, 1, 0), 6.5, 14)
+				for tickIndex = 1, 4 do
+					onDamage(center, radius, 14, tickIndex == 1)
 					task.wait(0.28)
 				end
 				vent.fire.Rate = 0

@@ -3,7 +3,6 @@
 -- server work: each step is a state the client can already read.
 
 local Players = game:GetService("Players")
-local Workspace = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -29,8 +28,8 @@ local STEPS = {
 	{ id = "attack", text = "Удары: ЛКМ или кнопка УДАР" },
 	{ id = "dash", text = "Рывок: ПРОБЕЛ или кнопка РЫВОК" },
 	{ id = "heavy", text = "Тяжёлый удар: R или кнопка ТЯЖ" },
-	{ id = "ult", text = "Ульта: E или кнопка УЛЬТА" },
 	{ id = "shrine", text = "Зайди в святилище в центре арены" },
+	{ id = "ult", text = "Набери 100% заряда и нажми E / УЛЬТА" },
 }
 
 local function make(className: string, props: { [string]: any }, parent: Instance?): any
@@ -156,15 +155,15 @@ local function markDone(index: number)
 	step.label.TextColor3 = Color3.fromRGB(150, 200, 160)
 end
 
-local function advanceIfReady(actionKind: string?, nearShrine: boolean, moving: boolean)
+local function advanceIfReady(actionKind: string?, nearShrine: boolean, moving: boolean, sampleTime: number)
 	if current > #STEPS then
 		return
 	end
 	local id = STEPS[current].id
 	local pass = false
-	if id == "move" and moving then
-		moveSeconds += 0.2
-		pass = moveSeconds > 0.4
+	if id == "move" then
+		moveSeconds = if moving then moveSeconds + sampleTime else 0
+		pass = moveSeconds >= 0.4
 	elseif id == "attack" and actionKind == "attack" then
 		pass = true
 	elseif id == "dash" and actionKind == "dash" then
@@ -187,7 +186,7 @@ end
 
 function Tutorial.start()
 	build()
-	if player:GetAttribute("TutorialDone") == true then
+	if active or player:GetAttribute("TutorialDone") == true then
 		return
 	end
 	active = true
@@ -226,6 +225,7 @@ function Tutorial.init()
 		if clock < 0.1 then
 			return
 		end
+		local sampleTime = clock
 		clock = 0
 		local character = player.Character
 		if not character or not character.Parent then
@@ -239,9 +239,9 @@ function Tutorial.init()
 		local moving = humanoid.MoveDirection.Magnitude > 0.1
 		local nearShrine = false
 		if root then
-			nearShrine = Config.flat(root.Position).Magnitude <= Config.Shrine.Radius
+			nearShrine = (Config.flat(root.Position) - Config.flat(Config.ShrinePosition)).Magnitude <= Config.Shrine.Radius
 		end
-		advanceIfReady(character:GetAttribute("ActionKind"), nearShrine, moving)
+		advanceIfReady(character:GetAttribute("ActionKind"), nearShrine, moving, sampleTime)
 	end)
 end
 

@@ -16,6 +16,7 @@ local HelpUI = require(script.Parent.HelpUI)
 local QuestUI = require(script.Parent.QuestUI)
 local AchievementsUI = require(script.Parent.AchievementsUI)
 local CameraRig = require(script.Parent.CameraRig)
+local VfxPreview = require(script.Parent.Vfx.Preview)
 
 local Input = {}
 
@@ -46,6 +47,9 @@ function Input.init(remotes)
 	end
 
 	local function fire(action: string)
+		if VfxPreview.isOpen() then
+			return
+		end
 		if action == "attack" or action == "heavy" or action == "execute" then
 			faceNearest()
 		elseif action == "jump" then
@@ -78,6 +82,9 @@ function Input.init(remotes)
 	end
 
 	UserInputService.InputBegan:Connect(function(input, processed)
+		if VfxPreview.isOpen() then
+			return
+		end
 		if input.UserInputType == Enum.UserInputType.Keyboard then
 			local key = input.KeyCode
 			if key == Enum.KeyCode.Tab then

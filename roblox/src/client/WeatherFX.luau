@@ -4,6 +4,8 @@
 
 local Workspace = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextureAssets = require(ReplicatedStorage:WaitForChild("Shared").TextureAssets)
 
 local WeatherFX = {}
 
@@ -12,11 +14,13 @@ local emitter = nil
 local currentId = "clear"
 local strength = 0.35
 
+local SPARK = "rbxasset://textures/particles/sparkles_main.dds"
+local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 local TEXTURES = {
-	ash = "rbxasset://textures/particles/sparkles_main.dds",
-	rain = "rbxasset://textures/particles/sparkles_main.dds",
-	ember = "rbxasset://textures/particles/sparkles_main.dds",
-	mist = "rbxasset://textures/particles/smoke_main.dds",
+	ash = TextureAssets.sprite("ash_flake", SPARK),
+	rain = TextureAssets.sprite("rain_streak", SPARK),
+	ember = TextureAssets.sprite("ember_flake", SPARK),
+	mist = TextureAssets.sprite("vent_smoke", SMOKE),
 }
 
 local PRESETS = {

@@ -7,10 +7,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Settings = require(Shared.Settings)
+local VfxTuning = require(Shared.VfxTuning)
+local SurfaceTextures = require(script.Parent.Materials.SurfaceTextures)
 
 local SettingsUI = {}
 
 SettingsUI.onApply = function(_values) end
+SettingsUI.onPreview = function() end
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -26,6 +29,9 @@ local ROWS = {
 	{ key = "shake", title = "ТРЯСКА КАМЕРЫ", kind = "number" },
 	{ key = "hitNumbers", title = "ЧИСЛА УРОНА", kind = "toggle" },
 	{ key = "showRadar", title = "РАДАР АРЕНЫ", kind = "toggle" },
+	{ key = "vfxQuality", title = "КАЧЕСТВО ЭФФЕКТОВ", kind = "number" },
+	{ key = "flash", title = "ВСПЫШКИ ЭКРАНА", kind = "number" },
+	{ key = "surfaceTextures", title = "ТЕКСТУРЫ", kind = "toggle" },
 }
 
 local function make(className: string, props: { [string]: any }, parent: Instance?): any
@@ -84,8 +90,8 @@ local function valueText(key: string): string
 	if typeof(value) == "boolean" then
 		return value and "ВКЛ" or "ВЫКЛ"
 	end
-	if key == "shake" then
-		return string.format("%d%%", math.floor((1.5 - value) / 1.5 * 100 + 0.5))
+	if key == "vfxQuality" then
+		return VfxTuning.tier(value).name
 	end
 	return string.format("%d%%", math.floor(value * 100 + 0.5))
 end
@@ -139,7 +145,7 @@ local function buildRow(order: number, spec)
 	else
 		local minus = button(row, "−", UDim2.fromOffset(32, 30), UDim2.new(1, -134, 0.5, -15))
 		local plus = button(row, "+", UDim2.fromOffset(32, 30), UDim2.new(1, -44, 0.5, -15))
-		entry.value = label(row, "", UDim2.fromOffset(52, 30), UDim2.new(1, -98, 0.5, -15), 13, Color3.fromRGB(232, 201, 138))
+		entry.value = label(row, "", UDim2.fromOffset(52, 30), UDim2.new(1, -98, 0.5, -15), if spec.key == "vfxQuality" then 9 else 13, Color3.fromRGB(232, 201, 138))
 		entry.value.TextXAlignment = Enum.TextXAlignment.Center
 		minus.MouseButton1Click:Connect(function()
 			current[spec.key] = Settings.step(spec.key, current[spec.key], -1)
@@ -187,7 +193,7 @@ local function build(values)
 
 	panel = make("Frame", {
 		Name = "Panel",
-		Size = UDim2.fromOffset(360, 394),
+		Size = UDim2.fromOffset(360, 514),
 		Position = UDim2.fromScale(0.5, 0.5),
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundColor3 = Color3.fromRGB(12, 13, 18),
@@ -197,6 +203,7 @@ local function build(values)
 	}, gui)
 	corner(panel, 14)
 	stroke(panel, Color3.fromRGB(232, 201, 138), 1.5, 0.3)
+	SurfaceTextures.decoratePanel(panel, "shinobi_twill", 0.1, 150)
 
 	local title = label(panel, "НАСТРОЙКИ", UDim2.new(1, -32, 0, 30), UDim2.fromOffset(16, 16), 20, Color3.fromRGB(232, 201, 138))
 	title.TextXAlignment = Enum.TextXAlignment.Center
@@ -207,14 +214,20 @@ local function build(values)
 		buildRow(order, spec)
 	end
 
-	local reset = button(panel, "СБРОС", UDim2.fromOffset(120, 34), UDim2.fromOffset(16, 344))
+	local preview = button(panel, "ПРОСМОТР ЭФФЕКТОВ", UDim2.new(1, -32, 0, 27), UDim2.fromOffset(16, 432))
+	preview.TextSize = 11
+	preview.Activated:Connect(function()
+		SettingsUI.onPreview()
+	end)
+
+	local reset = button(panel, "СБРОС", UDim2.fromOffset(120, 34), UDim2.fromOffset(16, 466))
 	reset.TextSize = 12
 	reset.MouseButton1Click:Connect(function()
 		current = Settings.normalized(nil)
 		apply()
 	end)
 
-	local close = button(panel, "ЗАКРЫТЬ", UDim2.fromOffset(160, 34), UDim2.new(1, -176, 0, 344), Color3.fromRGB(232, 201, 138))
+	local close = button(panel, "ЗАКРЫТЬ", UDim2.fromOffset(160, 34), UDim2.new(1, -176, 0, 466), Color3.fromRGB(232, 201, 138))
 	close.BackgroundColor3 = Color3.fromRGB(232, 201, 138)
 	close.TextColor3 = Color3.fromRGB(16, 16, 20)
 	close.TextSize = 12

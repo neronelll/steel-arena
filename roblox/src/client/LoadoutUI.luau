@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Builds = require(Shared.Builds)
+local SurfaceTextures = require(script.Parent.Materials.SurfaceTextures)
 
 local LoadoutUI = {}
 
@@ -22,6 +23,7 @@ local passiveButtons = {}
 local difficultyButtons = {}
 local abilityNote, armorNote, passiveNote, statusLabel, deployButton, closeButton
 local profileLabel, shopButton
+local deployAttempt = 0
 
 LoadoutUI.onOpenShop = function() end
 LoadoutUI.onOpenHelp = function() end
@@ -139,22 +141,38 @@ local function selectBuild(id: string)
 	refreshCards()
 end
 
+local function deployText(): string
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	return if humanoid and humanoid.Health > 0 then "СОХРАНИТЬ БИЛД" else "В БОЙ"
+end
+
+function LoadoutUI.setDeployStatus(message: string)
+	deployAttempt += 1
+	deployButton.Active = true
+	deployButton.Text = deployText()
+	statusLabel.Text = message
+end
+
 local function deploy()
 	if deployButton.Active == false then
 		return
 	end
+	deployAttempt += 1
+	local attempt = deployAttempt
 	deployButton.Active = false
-	deployButton.Text = "ПРИЗЫВ..."
-	statusLabel.Text = "Выход на арену"
+	deployButton.Text = "СОХРАНЕНИЕ…"
+	statusLabel.Text = "Отправляем билд"
 	remotes.Loadout:FireServer({
 		buildId = selectedBuild,
 		armorId = selectedArmor,
 		passiveId = selectedPassive,
 		difficulty = selectedDifficulty,
 	})
-	task.delay(2.5, function()
-		deployButton.Active = true
-		deployButton.Text = "В БОЙ"
+	task.delay(5, function()
+		if attempt == deployAttempt and gui.Enabled then
+			LoadoutUI.setDeployStatus("Сервер не ответил. Нажми ещё раз")
+		end
 	end)
 end
 
@@ -186,6 +204,7 @@ function LoadoutUI.init(remoteFolder)
 		Color = ColorSequence.new(Color3.fromRGB(12, 14, 20), Color3.fromRGB(5, 6, 9)),
 		Rotation = 90,
 	}, backdrop)
+	SurfaceTextures.decoratePanel(backdrop, "honed_slate", 0.19, 300)
 
 	local panel = make("Frame", {
 		Size = UDim2.fromScale(0.96, 0.94),
@@ -259,7 +278,7 @@ function LoadoutUI.init(remoteFolder)
 
 	local list = make("ScrollingFrame", {
 		Name = "Builds",
-		Size = UDim2.new(1, -28, 0, 256),
+		Size = UDim2.new(1, -28, 1, -384),
 		Position = UDim2.fromOffset(14, 76),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -308,13 +327,13 @@ function LoadoutUI.init(remoteFolder)
 		cardButtons[id] = card
 	end
 
-	abilityNote = label(panel, "", UDim2.new(1, -28, 0, 16), UDim2.fromOffset(14, 336), 10, Color3.fromRGB(196, 190, 176), Enum.TextXAlignment.Left)
+	abilityNote = label(panel, "", UDim2.new(1, -28, 0, 16), UDim2.new(0, 14, 1, -304), 10, Color3.fromRGB(196, 190, 176), Enum.TextXAlignment.Left)
 	abilityNote.TextXAlignment = Enum.TextXAlignment.Center
 
-	local armorLabel = label(panel, "БРОНЯ", UDim2.new(0, 60, 0, 16), UDim2.fromOffset(16, 356), 10, Color3.fromRGB(232, 201, 138), Enum.TextXAlignment.Left)
+	local armorLabel = label(panel, "БРОНЯ", UDim2.new(0, 60, 0, 16), UDim2.new(0, 16, 1, -284), 10, Color3.fromRGB(232, 201, 138), Enum.TextXAlignment.Left)
 	local armorRow = make("Frame", {
 		Size = UDim2.new(1, -32, 0, 30),
-		Position = UDim2.fromOffset(16, 374),
+		Position = UDim2.new(0, 16, 1, -266),
 		BackgroundTransparency = 1,
 		Parent = panel,
 	}, panel)
@@ -346,12 +365,12 @@ function LoadoutUI.init(remoteFolder)
 		end)
 		armorButtons[id] = button
 	end
-	armorNote = label(panel, "", UDim2.new(1, -32, 0, 14), UDim2.fromOffset(16, 406), 9, Color3.fromRGB(150, 150, 146), Enum.TextXAlignment.Left)
+	armorNote = label(panel, "", UDim2.new(1, -32, 0, 14), UDim2.new(0, 16, 1, -234), 9, Color3.fromRGB(150, 150, 146), Enum.TextXAlignment.Left)
 
-	local passiveLabel = label(panel, "ТАЛАНТ", UDim2.new(0, 70, 0, 16), UDim2.fromOffset(16, 426), 10, Color3.fromRGB(232, 201, 138), Enum.TextXAlignment.Left)
+	local passiveLabel = label(panel, "ТАЛАНТ", UDim2.new(0, 70, 0, 16), UDim2.new(0, 16, 1, -214), 10, Color3.fromRGB(232, 201, 138), Enum.TextXAlignment.Left)
 	local passiveRow = make("Frame", {
 		Size = UDim2.new(1, -32, 0, 28),
-		Position = UDim2.fromOffset(16, 444),
+		Position = UDim2.new(0, 16, 1, -196),
 		BackgroundTransparency = 1,
 		Parent = panel,
 	}, panel)
@@ -384,12 +403,12 @@ function LoadoutUI.init(remoteFolder)
 		end)
 		passiveButtons[id] = button
 	end
-	passiveNote = label(panel, "", UDim2.new(1, -32, 0, 14), UDim2.fromOffset(16, 474), 9, Color3.fromRGB(150, 150, 146), Enum.TextXAlignment.Left)
+	passiveNote = label(panel, "", UDim2.new(1, -32, 0, 14), UDim2.new(0, 16, 1, -166), 9, Color3.fromRGB(150, 150, 146), Enum.TextXAlignment.Left)
 
-	label(panel, "СЛОЖНОСТЬ ИИ", UDim2.new(0, 110, 0, 14), UDim2.fromOffset(16, 494), 9, Color3.fromRGB(232, 201, 138), Enum.TextXAlignment.Left)
+	label(panel, "СЛОЖНОСТЬ ИИ", UDim2.new(0, 110, 0, 14), UDim2.new(0, 16, 1, -146), 9, Color3.fromRGB(232, 201, 138), Enum.TextXAlignment.Left)
 	local diffRow = make("Frame", {
 		Size = UDim2.new(1, -32, 0, 26),
-		Position = UDim2.fromOffset(16, 510),
+		Position = UDim2.new(0, 16, 1, -130),
 		BackgroundTransparency = 1,
 		Parent = panel,
 	}, panel)
@@ -447,13 +466,12 @@ function LoadoutUI.show()
 	end
 	gui.Enabled = true
 	closeButton.Visible = player.Character ~= nil
-	deployButton.Active = true
-	deployButton.Text = "В БОЙ"
-	statusLabel.Text = "Нажми карточку билда, выбери броню и талант"
+	LoadoutUI.setDeployStatus("Выбери билд, броню и талант")
 end
 
 function LoadoutUI.hide()
 	if gui then
+		deployAttempt += 1
 		gui.Enabled = false
 	end
 end

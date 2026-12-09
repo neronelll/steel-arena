@@ -2,6 +2,8 @@
 -- Player preferences. The server saves them inside the profile.
 -- Shared by client (widgets, effects) and server (saving).
 
+local VfxTuning = require(script.Parent.VfxTuning)
+
 local Settings = {}
 
 Settings.Defaults = {
@@ -9,11 +11,16 @@ Settings.Defaults = {
 	shake = 1,
 	hitNumbers = true,
 	showRadar = true,
+	vfxQuality = VfxTuning.DefaultQuality,
+	flash = 1,
+	surfaceTextures = true,
 }
 
 Settings.Limits = {
 	volume = { min = 0, max = 1, step = 0.1 },
 	shake = { min = 0, max = 1.5, step = 0.25 },
+	vfxQuality = { min = VfxTuning.MinQuality, max = VfxTuning.MaxQuality, step = 1 },
+	flash = { min = VfxTuning.FlashMin, max = VfxTuning.FlashMax, step = 0.25 },
 }
 
 -- Attributes that every module can read from the local player.
@@ -22,15 +29,18 @@ Settings.Attributes = {
 	shake = "SettingShake",
 	hitNumbers = "SettingHitNumbers",
 	showRadar = "SettingShowRadar",
+	vfxQuality = "SettingVfxQuality",
+	flash = "SettingFlash",
+	surfaceTextures = "SettingSurfaceTextures",
 }
 
-Settings.Order = { "volume", "shake", "hitNumbers", "showRadar" }
+Settings.Order = { "volume", "shake", "hitNumbers", "showRadar", "vfxQuality", "flash", "surfaceTextures" }
 
 function Settings.number(key: string, value): number
 	local limit = Settings.Limits[key]
 	local default = Settings.Defaults[key]
 	local number = tonumber(value)
-	if not limit or not number then
+	if not limit or not number or number ~= number then
 		return default
 	end
 	number = math.clamp(number, limit.min, limit.max)
@@ -49,7 +59,7 @@ function Settings.normalized(raw)
 		if typeof(default) == "number" then
 			out[key] = Settings.number(key, value)
 		else
-			out[key] = (typeof(value) == typeof(default)) and value or default
+			out[key] = if typeof(value) == typeof(default) then value else default
 		end
 	end
 	return out

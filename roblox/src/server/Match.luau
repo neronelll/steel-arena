@@ -410,13 +410,13 @@ function Match.applyLoadout(player: Player, data)
 		announceState()
 	end
 
-	local st = Characters.findPlayer(player)
-	if st and st.alive then
-		remotes.MatchEvent:FireClient(player, "notice", { text = "Сменить билд можно после смерти" })
+	if not active then
+		remotes.MatchEvent:FireClient(player, "loadoutQueued", { afterDeath = false })
 		return
 	end
-	if not active then
-		remotes.MatchEvent:FireClient(player, "notice", { text = "Приготовься к следующему раунду" })
+	local st = Characters.findPlayer(player)
+	if st and st.alive then
+		remotes.MatchEvent:FireClient(player, "loadoutQueued", { afterDeath = true })
 		return
 	end
 	Characters.spawnPlayer(player, loadout, true)
