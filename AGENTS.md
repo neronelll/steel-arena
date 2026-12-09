@@ -1,23 +1,39 @@
-# STEEL ARENA
+# STEEL ARENA — Roblox
 
-Build a mobile-first 2.5D ninja arena. Every fighter is an Assassin with one of five weapon builds and a passive talent. Eight solo fighters compete for eliminations on a 112 × 92 arena.
+This repository holds the Roblox version only. The code is Luau, built with Rojo.
 
-## Stack and visuals
+## Stack
 
-- Use strict TypeScript and ES modules with Vite. Run the dev server with `npm run dev -- --host` for local Wi-Fi access.
-- Use Three.js and `@types/three`. Keep models, animations and visual effects procedural. Use the licensed recorded foley in `src/audio`, with procedural Web Audio fallback. Use original effects, without blood or gore.
-- Keep the ninja arena, individual silhouettes and health bars readable. Use build colors for blade trim, target locks and effects. Preserve wind-up, active and follow-through phases. Use pools for frequent visual effects.
-- The look is grounded and grim: near-black stone, cold moonlight, desaturated cloth and metal, ember-warm lantern light. No cartoon shading, pastel palettes or bright toy colors. Ability VFX are dark ink and shadow with a thin hot core.
+- Luau modules under `roblox/src`, split into `shared`, `server` and `client`.
+- `roblox/default.project.json` is the Rojo project. Run every command from `roblox/`.
+- No web stack in this branch: no Vite, no TypeScript, no Three.js.
 
-## Controls
+## Checks before you commit
 
-- The left stick moves. There is no aiming: attack, technique and ultimate are dedicated buttons and every strike locks onto the closest visible enemy automatically. A small bracket marks the current target.
-- Dash, jump, attack, technique and ultimate have dedicated buttons. Desktop uses WASD or arrows, held right mouse button to move in any direction, left mouse button to attack, Space for dash, F for jump, Q and E. Standard controllers map jump, dash, attack, technique and ultimate to their face buttons; the left stick moves.
-- A jump can clear low walls. Ground, air and weapon collisions use the same arena layout.
-- Keep the match viewport locked for touch and respect reduced motion for screen flashes.
+```bash
+cd roblox
+rojo sourcemap default.project.json -o sourcemap.json
+luau-lsp analyze --sourcemap=sourcemap.json src
+rojo build default.project.json -o SteelArena.rbxlx
+```
 
-## Code
+`sourcemap.json` and `*.rbxlx` are build output and stay out of git.
 
-- Prefer cohesive modules; the old 250-line limit is waived. `src/classes/Assassin.ts` defines the common rig and combat poses.
-- `src/combat/Roster.ts` defines the weapon build presets, `src/builds/` defines armor, abilities, passives and loadouts, `BuildMoves.ts` defines attack profiles and `FreeForAll.ts` handles solo standings.
-- `src/world/Layout.ts` shares arena geometry and district positions with collision, AI and the minimap.
+## Rules
+
+- Keep the grim ninja look: near-black stone, cold moonlight, desaturated cloth and metal, ember-warm lantern light. Ability effects are dark ink with a thin hot core. No blood or gore.
+- Server modules own state. The client reads state from remotes and never changes health, damage or currency.
+- Wrap DataStore calls in `pcall` so Studio without API access still runs.
+- Keep the combat timing phases: wind-up, active, follow-through.
+- Mobile buttons must stay readable on a small screen.
+- Update `roblox/README.md` when you change controls or features.
+
+## Layout
+
+- `roblox/src/shared/Config.luau` — tuning values (storm, powerups, progression, mutators, attacks).
+- `roblox/src/shared/Builds.luau` — five weapon builds.
+- `roblox/src/server/Arena.luau` — arena geometry and hazards.
+- `roblox/src/server/Combat.luau` — damage, statuses, shields, finishers.
+- `roblox/src/server/Bots.luau` — bot behaviour.
+- `roblox/src/server/Match.luau` — rounds, mutators, rewards.
+- `roblox/src/client/` — camera, HUD, input, effects and UI.

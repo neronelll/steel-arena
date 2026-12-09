@@ -1,6 +1,11 @@
 node_modules/
 dist/
-.kilo/
-.DS_Store
 
-artifacts/
+# Roblox build output
+sourcemap.json
+*.rbxlx
+*.rbxl
+*.rbxm
+*.rbxmx
+
+.DS_Store
